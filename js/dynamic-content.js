@@ -588,16 +588,20 @@
     });
   }
 
+  function prayerYear(item) {
+    var value = String(item.createdAt || item.publishedAt || item.date || item.updatedAt || '');
+    var match = value.match(/(?:19|20)\d{2}/);
+    return match ? match[0] : String(new Date().getFullYear());
+  }
+
   function renderPrayerReport() {
     var select = document.querySelector('[data-prayer-year]');
     var host = document.querySelector('[data-prayer-report]');
     if (!select || !host) { return; }
     loadItems('pedidos').then(function (items) {
+      items = items.sort(byPublished);
       var years = {};
-      items.forEach(function (item) {
-        var value = item.createdAt || item.publishedAt || '';
-        if (value) { years[String(value).slice(0, 4)] = true; }
-      });
+      items.forEach(function (item) { years[prayerYear(item)] = true; });
       var list = Object.keys(years).sort().reverse();
       if (!list.length) { list = [String(new Date().getFullYear())]; }
       var previous = select.value;
@@ -608,17 +612,22 @@
         select.addEventListener('change', function () { renderPrayerReport(); });
       }
       var year = select.value;
-      var own = items.filter(function (item) {
-        return String(item.createdAt || item.publishedAt || '').indexOf(year) === 0;
-      });
+      var own = items.filter(function (item) { return prayerYear(item) === year; });
       var statuses = ['Recebido', 'Em acompanhamento', 'Concluído'];
+      var rows = own.map(function (item) {
+        return '<tr><td>' + esc(item.id || '') + '</td><td>' + esc(item.name || 'Pedido anónimo') + '</td>' +
+          '<td>' + badge(item.status || 'Recebido') + '</td>' +
+          '<td>' + (item.confidential ? 'Sim' : 'Não') + '</td>' +
+          '<td>' + esc(shortDate(item.createdAt || item.date || '')) + '</td></tr>';
+      }).join('');
       host.innerHTML = '<div class="a-stats">' + statuses.map(function (s) {
-        return '<div class="a-stat"><div class="stat-top"><span class="label">' + e(s) + '</span><span class="stat-ico">🙏</span></div><div class="value">' +
+        return '<div class="a-stat"><div class="stat-top"><span class="label">' + esc(s) + '</span><span class="stat-ico">🙏</span></div><div class="value">' +
           String(own.filter(function (x) { return x.status === s; }).length).padStart(2, '0') + '</div><div class="trend">' + esc(year) + '</div></div>';
       }).join('') + '</div>' +
         '<div class="note note-info" style="margin-top:1rem"><strong>Total no ano:</strong> ' + own.length +
-        ' · <strong>Confidenciais:</strong> ' + own.filter(function (x) { return x.confidential; }).length +
-        ' · <strong>Lidos:</strong> ' + own.filter(function (x) { return x.status === 'Lido'; }).length + '</div>' +
+        ' · <strong>Confidenciais:</strong> ' + own.filter(function (x) { return x.confidential; }).length + '</div>' +
+        '<div class="table-wrap" style="margin-top:1.25rem"><table class="a-table"><thead><tr><th>Ref.</th><th>Nome</th><th>Estado</th><th>Confidencial</th><th>Data</th></tr></thead><tbody>' +
+        (rows || '<tr><td colspan="5">Nenhum pedido registado neste ano.</td></tr>') + '</tbody></table></div>' +
         '<p class="text-muted">O corpo dos pedidos não é mostrado neste relatório, para preservar a confidencialidade.</p>';
     });
   }
