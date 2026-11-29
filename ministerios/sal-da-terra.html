@@ -9,7 +9,7 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="Sal da Terra | IEBA">
   <meta property="og:description" content="Site institucional da Igreja Evangélica de Bairro D'Ajuda (IEBA), situada no Bairro de Ajuda, em Bissau, Guiné-Bissau.">
-  <meta property="og:image" content="assets/logo/logo.jpg">
+  <meta property="og:image" content="../assets/logo/logo.jpg">
   <link rel="icon" href="../assets/logo/logo.jpg">
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/components.css">
@@ -31,9 +31,10 @@
       <div class="header-nav">
   <nav aria-label="Navegação principal">
     <ul class="main-nav" id="main-nav">
-      <a href="../index.html">Início</a>
-      <a href="../institucional/sobre.html">Sobre</a>
-      <a href="../eventos/eventos.html">Eventos</a>
+      <li><a href="../index.html">Início</a></li>
+      <li><a href="../institucional/sobre.html">Sobre</a></li>
+      <li><a href="../eventos/eventos.html">Eventos</a></li>
+      <li><a href="../comunicacao/noticias.html">Notícias</a></li>
       <li class="has-dropdown">
         <a href="../planeamento/plano-geral.html">Plano Geral</a> <span class="caret" aria-hidden="true">▾</span>
         <ul class="dropdown-menu">
@@ -41,7 +42,6 @@
           <li><a href="../planeamento/plano-geral.html">Plano geral da igreja</a></li>
           <li><a href="../planeamento/plano-departamentos.html">Planos dos departamentos</a></li>
           <li><a href="../planeamento/plano-direcao.html">Plano da direção</a></li>
-          <li><a href="../eventos/liturgia.html">Liturgia dos cultos</a></li>
         </ul>
       </li>
       <li class="has-dropdown">
@@ -52,8 +52,8 @@
         <a href="../campos/campos-missionarios.html">Campos Missionários</a> <span class="caret" aria-hidden="true">▾</span>
         <ul class="dropdown-menu"><li class="dd-title">Igrejas filiais e campos</li><a href="../campos/campo-tchangue.html">Tchangue</a><a href="../campos/campo-sahara.html">Sahara</a><a href="../campos/campo-rucuto.html">Rucuto</a><a href="../campos/campo-ilhas.html">Ilhas</a></ul>
       </li>
-      <a href="../projetos/projetos-sociais.html">Projetos</a>
-      <a href="../midia/midia.html">Mídia</a>
+      <li><a href="../projetos/projetos-sociais.html">Projetos</a></li>
+      <li><a href="../midia/midia.html">Mídia</a></li>
     </ul>
   </nav></div>
     </div>
@@ -94,17 +94,13 @@
     </div>
   </div></section>
   <section class="section"><div class="wrap">
-    <h2>Próximos eventos</h2>
-    <p class="lead">Atividades a realizar, sujeitas a aprovação da administração geral.</p>
-    <div class="grid grid-3" style="margin-top:2rem"><article class="card program-card"><div class="period">Sábado, 16h – 17h</div><div class="card-body"><h3 class="theme">Encontro semanal do Sal da Terra</h3><p>Na sede da IEBA.</p></div></article><article class="card program-card"><div class="period">A confirmar</div><div class="card-body"><h3 class="theme">Ação evangelística</h3><p>A anunciar após aprovação.</p></div></article><article class="card program-card"><div class="period">17 de setembro</div><div class="card-body"><h3 class="theme">Aniversário da organização</h3><p>Data tradicional de celebração.</p></div></article></div>
-  </div></section>
-  <section class="section section-alt"><div class="wrap">
-    <h2>Eventos realizados</h2>
-    <div class="timeline" style="margin-top:2rem"><div class="timeline-item"><span class="timeline-date">2020</span><h3>Aniversário do Sal da Terra</h3><p>Parabéns ST, por mais um ano de existência.</p></div><div class="timeline-item"><span class="timeline-date">2023</span><h3>Ações evangelísticas</h3><p>Visitas e formação cristã.</p></div><div class="timeline-item"><span class="timeline-date">2025</span><h3>Encontro de jovens</h3><p>Comunhão e ensino bíblico.</p></div></div>
-  </div></section>
-  <section class="section"><div class="wrap">
     <h2>Plano anual</h2>
     <div class="program-grid" style="margin-top:2rem"><article class="card program-card"><div class="period">1.º Trimestre</div><div class="card-body"><h3 class="theme">Sal da terra</h3><p>Estudo do Sermão do Monte e identidade da organização.</p></div></article><article class="card program-card"><div class="period">2.º Trimestre</div><div class="card-body"><h3 class="theme">Evangelização</h3><p>Visitas, testemunhos e ações nas comunidades.</p></div></article><article class="card program-card"><div class="period">3.º Trimestre</div><div class="card-body"><h3 class="theme">Formação missionária</h3><p>Discipulado e preparação de novos responsáveis.</p></div></article><article class="card program-card"><div class="period">4.º Trimestre</div><div class="card-body"><h3 class="theme">Aniversário e envio</h3><p>Celebração do aniversário e renovação do compromisso.</p></div></article></div>
+  </div></section>
+  <section class="section" data-store-section><div class="wrap">
+    <h2>Eventos do ministério</h2>
+    <p class="lead">Cada evento fica visível apenas nesta página até o administrador geral o adicionar aos eventos gerais.</p>
+    <div data-store-ministry-events="sal-da-terra" style="margin-top:2rem"></div>
   </div></section>
   <section class="section section-alt"><div class="wrap">
     <h2>Fotografias</h2>
@@ -135,7 +131,6 @@
           <li><a href="../comunicacao/pedidos-oracao.html">Pedidos de oração</a></li><li><a href="../financeiro/doacoes.html">Doações</a></li><li><a href="../comunicacao/contactos.html">Contactos</a></li>
           <li><a href="../planeamento/plano-geral.html">Plano geral</a></li>
           <li><a href="../planeamento/plano-departamentos.html">Planos dos departamentos</a></li><li><a href="../planeamento/plano-direcao.html">Plano da direção</a></li>
-          <li><a href="../eventos/liturgia.html">Liturgia dos cultos</a></li>
           <li><a href="../projetos/projetos-sociais.html">Projetos sociais</a></li>
           <li><a href="../midia/midia.html">Mídia</a></li><li><a href="../campos/campos-missionarios.html">Campos missionários</a></li>
         </ul></div>
@@ -166,10 +161,12 @@
     <button class="lightbox-close" id="lightbox-close" type="button" aria-label="Fechar">×</button>
     <div class="lightbox-inner"><div class="lightbox-visual" id="lightbox-visual"></div><h3 id="lightbox-title" style="color:#fff;margin-top:1rem"></h3></div>
   </div>
+  <script src="../js/seed-data.js"></script>
   <script src="../firebase/config.js"></script>
   <script src="../js/firebase.js"></script>
   <script src="../js/store.js" defer></script>
   <script src="../js/dynamic-content.js" defer></script>
   <script src="../js/app.js" defer></script>
+  
 </body>
 </html>

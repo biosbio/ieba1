@@ -6,10 +6,31 @@
     eventos: 'events', atividades: 'activities', comunicados: 'announcements',
     utilizadores: 'users', midia: 'media',
     notificacoes: 'notifications', subscritores: 'subscribers',
-    pedidos: 'prayerRequests'
+    pedidos: 'prayerRequests', ministryEvents: 'events', fieldUpdates: 'fieldUpdates'
   };
   var LOCAL_KEYS = {};
   Object.keys(COLLECTIONS).forEach(function (k) { LOCAL_KEYS[COLLECTIONS[k]] = k; });
+
+  var LEADER_PAGES = ['dashboard', 'eventos', 'cultos', 'ministerios', 'atividades', 'midia',
+    'projetos', 'comunicados', 'notificacoes', 'pedidos', 'contactos'];
+
+  function allowedPages(session) {
+    if (!session) { return []; }
+    if (session.role === 'admin') {
+      return ['dashboard', 'eventos', 'cultos', 'ministerios', 'atividades', 'midia', 'projetos',
+        'comunicados', 'notificacoes', 'pedidos', 'contactos', 'doacoes', 'utilizadores', 'auditoria', 'configuracoes'];
+    }
+    return (session.pages || []).filter(function (p) { return LEADER_PAGES.indexOf(p) !== -1; });
+  }
+
+  function logAudit(action, resource, result) {
+    var entry = { action: action, resource: resource, result: result || 'Sucesso', createdAt: new Date().toISOString() };
+    if (fbReady()) {
+      IEBAFirebase.data.add('auditLogs', Object.assign({ createdBy: IEBAFirebase.auth.currentUser.uid }, entry)).catch(function () {});
+    } else if (window.IEBAStore) {
+      IEBAStore.add('auditoria', entry);
+    }
+  }
 
   function getSession() {
     try { return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); }
@@ -23,30 +44,71 @@
     return !!(fb && fb.enabled && fb.data && fb.auth && fb.auth.currentUser);
   }
   function reloadLater(message) {
-    showToast(message || 'Alterações guardadas com sucesso.');
-    window.setTimeout(function () { window.location.reload(); }, 700);
+    window.dispatchEvent(new CustomEvent('ieba:data-changed'));
   }
 
-  var toast = document.getElementById('admin-toast');
   function showToast(message) {
-    if (!toast) { return; }
-    toast.textContent = message;
-    toast.classList.add('show');
-    window.clearTimeout(showToast.timer);
-    showToast.timer = window.setTimeout(function () { toast.classList.remove('show'); }, 3200);
+    if (!message || !/erro|inválid|indisponível|sem permiss|não foi possível|falhou|selecione/i.test(String(message))) { return; }
+    var anchor = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
+    var container = (anchor && anchor.closest('.a-field, .a-modal-body, .a-card-body, form, .admin-top-actions')) ||
+      document.querySelector('main.admin-content') || document.body;
+    var existing = container.querySelector(':scope > .a-inline-error');
+    if (existing) { existing.remove(); }
+    var box = document.createElement('div');
+    box.className = 'a-inline-error';
+    box.textContent = String(message);
+    container.appendChild(box);
+    window.setTimeout(function () { box.remove(); }, 5000);
   }
 
   var isLogin = document.body.classList.contains('login-body');
-  if (!isLogin) {
-    var session = getSession();
-    if (!session) { window.location.href = 'login.html'; return; }
+
+  function syncSeed() {
+    var seed = window.IEBA_SEED;
+    if (!seed || !fbReady() || localStorage.getItem('ieba_seed_synced') === '1') { return; }
+    var map = {
+      events: (seed.events || []).concat(seed.ministryEvents || []),
+      announcements: seed.announcements || [],
+      projects: seed.projects || [],
+      activities: seed.activities || [],
+      services: seed.services || [],
+      media: seed.media || [],
+      ministries: seed.ministries || [],
+      prayerRequests: seed.prayerRequests || [],
+      contactMessages: seed.contactMessages || [],
+      donations: seed.donations || [],
+      notifications: seed.notifications || [],
+      subscribers: seed.subscribers || [],
+      users: seed.users || [],
+      auditLogs: seed.auditLogs || [],
+      fieldUpdates: seed.fieldUpdates || []
+    };
+    var jobs = Object.keys(map).map(function (collection) {
+      if (!map[collection].length) { return Promise.resolve(); }
+      return IEBAFirebase.data.list(collection).then(function (existing) {
+        var names = existing.map(function (x) { return x.title || x.name || ''; });
+        return Promise.all(map[collection].filter(function (x) {
+          return names.indexOf(x.title || x.name || '') === -1;
+        }).map(function (x) { return IEBAFirebase.data.add(collection, x).catch(function () {}); }));
+      }).catch(function () { return null; });
+    });
+    Promise.all(jobs).then(function () {
+      localStorage.setItem('ieba_seed_synced', '1');
+      reloadLater('Publicações oficiais sincronizadas no Firestore.');
+    });
+  }
+
+  function applySession(session) {
+    document.body.style.visibility = '';
+    if (session.role === 'admin') { syncSeed(); }
+    var pages = allowedPages(session);
     var current = document.body.getAttribute('data-admin-page');
-    if (session.role !== 'admin' && current && session.pages && session.pages.indexOf(current) === -1) {
+    if (session.role !== 'admin' && current && pages.indexOf(current) === -1) {
       window.location.href = 'dashboard.html'; return;
     }
     if (session.role !== 'admin') {
       document.querySelectorAll('.admin-nav a[data-page]').forEach(function (a) {
-        if (!session.pages || session.pages.indexOf(a.getAttribute('data-page')) === -1) { a.style.display = 'none'; }
+        if (pages.indexOf(a.getAttribute('data-page')) === -1) { a.style.display = 'none'; }
       });
     }
     var avatar = document.getElementById('admin-user-initials');
@@ -54,6 +116,58 @@
       avatar.textContent = initials(session.name || (session.role === 'admin' ? 'Administrador Geral' : 'Responsável'));
       avatar.title = (session.name || 'Utilizador') + (session.role === 'admin' ? ' — Administrador geral' : ' — Responsável');
     }
+  }
+
+  function findUserDoc(email) {
+    var fb = window.IEBAFirebase;
+    if (!fb || !fb.data) { return Promise.resolve(null); }
+    var uid = fb.auth.currentUser.uid;
+    return fb.data.get('users', uid).then(function (doc) {
+      if (doc) { return doc; }
+      return fb.data.list('users').then(function (users) {
+        return users.filter(function (x) {
+          return x.id === uid || x.uid === uid || (email && String(x.email || '').toLowerCase() === email);
+        })[0] || null;
+      }).catch(function () { return null; });
+    }).catch(function () { return null; });
+  }
+
+  var guardTries = 0;
+  var guardDone = false;
+  function guard() {
+    if (isLogin || guardDone) { return; }
+    var fb = window.IEBAFirebase;
+    if (!fb || !fb.enabled || !fb.auth || !fb.auth.currentUser) {
+      guardTries += 1;
+      if (guardTries > 120) {
+        guardDone = true;
+        document.body.style.visibility = '';
+        showToast('Não foi possível ligar ao Firebase. Verifique a ligação e tente novamente.');
+        window.location.href = 'login.html';
+        return;
+      }
+      window.setTimeout(guard, 250);
+      return;
+    }
+    var session = getSession();
+    if (session && session.uid === fb.auth.currentUser.uid) { guardDone = true; applySession(session); return; }
+    guardDone = true;
+    findUserDoc(session && session.email).then(function (doc) {
+      if (!doc || (doc.role !== 'admin' && doc.role !== 'leader')) {
+        return fb.sdk.auth.signOut().then(function () { window.location.href = 'login.html'; });
+      }
+      localStorage.setItem(SESSION_KEY, JSON.stringify({
+        role: doc.role, name: doc.name || doc.email || session.email || 'Utilizador',
+        email: doc.email || (session && session.email) || '', pages: doc.pages || [], uid: fb.auth.currentUser.uid
+      }));
+      window.location.reload();
+    }).catch(function () { window.location.href = 'login.html'; });
+  }
+
+  if (!isLogin) {
+    document.body.style.visibility = 'hidden';
+    window.addEventListener('ieba:firebase-ready', function () { guard(); }, { once: true });
+    guard();
   }
 
   var sidebar = document.getElementById('sidebar');
@@ -76,22 +190,7 @@
 
   document.querySelectorAll('[data-generic-edit]').forEach(function (btn) {
     btn.addEventListener('click', function () {
-      var modal = document.getElementById('modal-generic');
-      if (!modal) { return; }
-      var row = btn.closest('tr');
-      var cells = row ? row.querySelectorAll('td') : [];
-      var titleCell = cells.length ? cells[0].querySelector('.strong') : null;
-      var title = titleCell ? titleCell.textContent.trim() : (cells.length ? cells[0].textContent.trim() : 'Registo');
-      var description = cells.length > 1 ? cells[1].textContent.trim().slice(0, 200) : '';
-      modal.querySelector('[name="title"]').value = title;
-      modal.querySelector('[name="description"]').value = description;
-      var page = document.body.getAttribute('data-admin-page');
-      var collection = PAGE_COLLECTION[page] || 'misc';
-      var form = modal.querySelector('form');
-      form.setAttribute('data-store-key', collection);
-      form.setAttribute('data-store-mode', 'add');
-      modal.removeAttribute('data-edit-id');
-      modal.classList.add('open');
+      showToast('Registo de exemplo — a edição está disponível nos registos reais criados no painel.');
     });
   });
 
@@ -180,6 +279,25 @@
   }
 
   function processForm(form) {
+      if (form.classList.contains('login-form')) { return loginSubmit(form); }
+      var imageInput = form.querySelector('[data-image-input]');
+      var file = imageInput && imageInput.files && imageInput.files[0];
+      if (!file) { continueProcess(form); return; }
+      if (file.size > 900 * 1024) {
+        showToast('Erro: a imagem deve ter menos de 900 KB.');
+        return;
+      }
+      var reader = new FileReader();
+      reader.onload = function () {
+        var hidden = form.querySelector('[name="image"]');
+        if (hidden) { hidden.value = String(reader.result); }
+        continueProcess(form);
+      };
+      reader.onerror = function () { showToast('Erro ao ler a imagem.'); };
+      reader.readAsDataURL(file);
+  }
+
+  function loginSubmit(form) {
       if (form.classList.contains('login-form')) {
         var email = form.querySelector('#login-email').value.trim().toLowerCase();
         var pass = form.querySelector('#login-pass').value;
@@ -188,31 +306,30 @@
           localStorage.setItem(SESSION_KEY, JSON.stringify(next));
           window.location.href = 'dashboard.html';
         }
-        function localLogin() {
-          if (!window.IEBAStore) { finish(null); return; }
-          var users = IEBAStore.all('utilizadores');
-          for (var i = 0; i < users.length; i++) {
-            if (String(users[i].email || '').toLowerCase() === email && users[i].password === pass) {
-              finish({ role: users[i].role || 'responsavel', name: users[i].name, email: users[i].email, pages: users[i].pages || [] });
-              return;
-            }
-          }
-          finish(null);
-        }
-        if (window.IEBAFirebase && IEBAFirebase.enabled && IEBAFirebase.sdk) {
-          IEBAFirebase.sdk.auth.signInWithEmailAndPassword(IEBAFirebase.auth, email, pass)
-            .then(function (cred) { return IEBAFirebase.data.get('users', cred.user.uid); })
-            .then(function (doc) {
-              if (!doc || (doc.role !== 'admin' && doc.role !== 'leader')) { throw new Error('sem permissao'); }
-              finish({ role: doc.role, name: doc.name || email, email: email, pages: doc.pages || [] });
-            })
-            .catch(function () { localLogin(); });
+        // SEGURANÇA: autenticação exclusivamente via Firebase Auth.
+        // Removido fallback localStorage que comparava palavras-passe em texto claro.
+        if (!window.IEBAFirebase || !IEBAFirebase.enabled || !IEBAFirebase.sdk || !IEBAFirebase.auth) {
+          showToast('Autenticação indisponível. Configure o Firebase antes de aceder ao painel.');
           return;
         }
-        localLogin();
+        IEBAFirebase.sdk.auth.signInWithEmailAndPassword(IEBAFirebase.auth, email, pass)
+          .then(function (cred) {
+            var uid = cred.user.uid;
+            return findUserDoc(email).then(function (doc) {
+              if (!doc || (doc.role !== 'admin' && doc.role !== 'leader')) {
+                return IEBAFirebase.sdk.auth.signOut().then(function () { throw new Error('sem permissao'); });
+              }
+              finish({ role: doc.role, name: doc.name || email, email: doc.email || email, pages: doc.pages || [], uid: uid });
+            });
+          })
+          .catch(function (err) {
+            showToast('Credenciais inválidas ou sem permissão.');
+          });
         return;
       }
+  }
 
+  function continueProcess(form) {
       var modal = form.closest('.a-modal');
       var storeKey = form.getAttribute('data-store-key');
       if (!storeKey) {
@@ -227,16 +344,55 @@
       var payload = collectForm(form);
       var collection = COLLECTIONS[storeKey] || storeKey;
 
+      delete payload.password;
+      if (storeKey === 'ministryEvents') {
+        payload.general = false;
+        payload.ministryId = payload.ministry || '';
+      } else if (storeKey === 'eventos') {
+        payload.general = true;
+      }
+      if ((storeKey === 'eventos' || storeKey === 'ministryEvents') && !payload.fase) {
+        payload.fase = 'A realizar';
+      }
+      if (storeKey === 'ministerios' && !payload.status) { payload.status = 'Ativo'; }
+      if (storeKey === 'projetos') {
+        if (!payload.status) { payload.status = 'Em curso'; }
+        payload.progress = Math.max(0, Math.min(100, Number(payload.progress) || 0));
+      }
+      if (storeKey === 'fieldUpdates' && payload.field) {
+        var seedUpdates = (window.IEBA_SEED && window.IEBA_SEED.fieldUpdates) || [];
+        var fieldMatch = seedUpdates.filter(function (x) { return x.field === payload.field; })[0];
+        payload.fieldName = fieldMatch ? fieldMatch.fieldName : payload.field;
+      }
+      if (storeKey === 'utilizadores') {
+        payload.role = 'leader';
+        payload.pages = allowedPages({ role: 'leader', pages: payload.pages });
+      }
+      if (storeKey === 'configuracoes') {
+        if (fbReady() && IEBAFirebase.data.set) {
+          IEBAFirebase.data.set('siteSettings', 'geral', Object.assign(payload, { updatedAt: new Date().toISOString() }))
+            .then(function () { logAudit('Atualizou configurações', 'siteSettings/geral', 'Sucesso'); reloadLater('Configurações guardadas no Firestore.'); })
+            .catch(function () { showToast('Erro ao guardar configurações.'); });
+        } else if (window.IEBAStore) {
+          IEBAStore.add('configuracoes', payload);
+          reloadLater('Configurações guardadas localmente.');
+        }
+        return;
+      }
+
       if (fbReady()) {
-        payload.status = 'published';
-        payload.createdBy = IEBAFirebase.auth.currentUser.uid;
-        if (!payload.createdAt) { payload.createdAt = new Date().toISOString(); }
+        if (mode !== 'edit' || !editId) {
+          payload.status = 'draft';
+          payload.createdBy = IEBAFirebase.auth.currentUser.uid;
+          payload.createdAt = new Date().toISOString();
+        }
         var operation = (mode === 'edit' && editId)
           ? IEBAFirebase.data.update(collection, editId, payload)
           : IEBAFirebase.data.add(collection, payload);
         operation.then(function () {
           if (modal) { modal.classList.remove('open'); modal.removeAttribute('data-edit-id'); }
-          reloadLater('Guardado no Firestore com sucesso.');
+          logAudit('Guardou ' + collection, editId || collection, 'Rascunho');
+          reloadLater('Guardado com sucesso. Publique quando estiver aprovado.');
         }).catch(function (err) {
           showToast('Erro ao guardar: ' + (err && err.message ? err.message.slice(0, 60) : 'desconhecido'));
         });
@@ -246,8 +402,11 @@
       if (mode === 'edit' && editId && IEBAStore) {
         IEBAStore.update(storeKey, editId, payload);
       } else if (IEBAStore) {
+        payload.status = 'draft';
+        payload.createdAt = new Date().toISOString();
         IEBAStore.add(storeKey, payload);
       }
+      logAudit('Guardou ' + collection, editId || collection, 'Rascunho');
       if (modal) { modal.classList.remove('open'); modal.removeAttribute('data-edit-id'); }
       reloadLater();
   }
@@ -348,21 +507,61 @@
     if (fbReady()) {
       IEBAFirebase.data.get(COLLECTIONS[kind] || kind, id).then(apply).catch(function () { apply(null); });
     } else if (window.IEBAStore) {
-      apply(IEBAStore.find(kind, id));
+      apply(IEBAStore.find(LOCAL_KEYS[COLLECTIONS[kind] || kind] || kind, id));
     }
   }
 
   window.IEBAAdmin = {
+    isAdmin: function () { var s = getSession(); return !!(s && s.role === 'admin'); },
+    addToGeneral: function (collection, id) {
+      var session = getSession();
+      if (!session || session.role !== 'admin') { showToast('Só o administrador geral pode adicionar eventos aos eventos gerais.'); return; }
+      var patch = { general: true, featured: true, status: 'published', publishedAt: new Date().toISOString(), publishedBy: session.uid || 'local' };
+      function done() { logAudit('Adicionou evento aos eventos gerais', id, 'Sucesso'); reloadLater('Evento adicionado aos eventos gerais na ordem de publicação.'); }
+      if (fbReady()) { IEBAFirebase.data.update(collection || 'events', id, patch).then(done).catch(function () { showToast('Erro ao adicionar aos eventos gerais.'); }); }
+      else { IEBAStore.update(LOCAL_KEYS[collection || 'events'] || collection || 'events', id, patch); done(); }
+    },
     editEvent: function (id) { openEdit('eventos', 'modal-evento-edit', id); },
+    editMinistryEvent: function (id) { openEdit('ministryEvents', 'modal-ministry-event-edit', id); },
+    editMessage: function (id) { openEdit('contactos', 'modal-message-edit', id); },
+    editFieldUpdate: function (id) { openEdit('fieldUpdates', 'modal-field-update-edit', id); },
     editAtividade: function (id) { openEdit('atividades', 'modal-atividade-edit', id); },
     editComunicado: function (id) { openEdit('comunicados', 'modal-comunicado-edit', id); },
     editUser: function (id) { openEdit('utilizadores', 'modal-user-edit', id); },
     editMidia: function (id) { openEdit('midia', 'modal-midia-edit', id); },
     openPrayer: function (id) { openEdit('pedidos', 'modal-pedido', id); },
+    publishItem: function (collection, id) {
+      var patch = { status: 'published', publishedAt: new Date().toISOString(), publishedBy: fbReady() ? IEBAFirebase.auth.currentUser.uid : 'local' };
+      function done() { logAudit('Publicou ' + collection, id, 'Sucesso'); reloadLater('Publicação aprovada e visível no site.'); }
+      if (fbReady()) { IEBAFirebase.data.update(collection, id, patch).then(done).catch(function () { showToast('Erro ao publicar.'); }); }
+      else { IEBAStore.update(LOCAL_KEYS[collection] || collection, id, patch); done(); }
+    },
     toggleFeatured: function (collection, id, current) {
-      function done() { reloadLater('Destaque atualizado.'); }
+      function done() { logAudit('Alterou destaque de ' + collection, id, 'Sucesso'); reloadLater('Destaque atualizado.'); }
       if (fbReady()) { IEBAFirebase.data.update(collection, id, { featured: !current }).then(done).catch(function () { showToast('Erro ao atualizar.'); }); }
       else { IEBAStore.update(LOCAL_KEYS[collection] || collection, id, { featured: !current }); done(); }
+    },
+    setProgress: function (collection, id, pct) {
+      var value = Math.max(0, Math.min(100, Number(pct) || 0));
+      function done() { logAudit('Atualizou progresso', id, String(value) + '%'); reloadLater(); }
+      if (fbReady()) { IEBAFirebase.data.update(collection || 'projects', id, { progress: value, updatedAt: new Date().toISOString() }).then(done).catch(function () { showToast('Erro ao atualizar o progresso.'); }); }
+      else { IEBAStore.update(LOCAL_KEYS[collection || 'projects'] || 'projetos', id, { progress: value }); done(); }
+    },
+    toggleMinistryStatus: function (collection, id, current) {
+      var next = current === 'Ativo' ? 'Desativado' : 'Ativo';
+      function done() { logAudit('Alterou estado do ministério', id, next); reloadLater(); }
+      if (fbReady()) { IEBAFirebase.data.update(collection || 'ministries', id, { status: next }).then(done).catch(function () { showToast('Erro ao alterar o estado.'); }); }
+      else { IEBAStore.update(LOCAL_KEYS[collection || 'ministries'] || 'ministerios', id, { status: next }); done(); }
+    },
+    setPrayerStatus: function (collection, id, status) {
+      function done() { logAudit('Atualizou pedido de oração', id, status); reloadLater(); }
+      if (fbReady()) { IEBAFirebase.data.update(collection || 'prayerRequests', id, { status: status, updatedAt: new Date().toISOString() }).then(done).catch(function () { showToast('Erro ao atualizar o pedido.'); }); }
+      else { IEBAStore.update(LOCAL_KEYS[collection || 'prayerRequests'] || 'pedidos', id, { status: status, updatedAt: new Date().toISOString() }); done(); }
+    },
+    markRead: function (collection, id) {
+      function done() { logAudit('Marcou como lido', id, 'Sucesso'); reloadLater('Mensagem marcada como lida.'); }
+      if (fbReady()) { IEBAFirebase.data.update(collection, id, { status: 'Lido', readAt: new Date().toISOString() }).then(done).catch(function () { showToast('Erro ao marcar como lido.'); }); }
+      else { IEBAStore.update(LOCAL_KEYS[collection] || collection, id, { status: 'Lido', readAt: new Date().toISOString() }); done(); }
     },
     toggleVisible: function (collection, id, current) {
       function done() { reloadLater('Visibilidade atualizada.'); }
@@ -370,7 +569,7 @@
       else { IEBAStore.update(LOCAL_KEYS[collection] || collection, id, { visible: !current }); done(); }
     },
     removeItem: function (collection, id) {
-      function done() { reloadLater('Registo removido.'); }
+      function done() { logAudit('Removeu registo de ' + collection, id, 'Sucesso'); reloadLater('Registo removido.'); }
       if (fbReady()) { IEBAFirebase.data.remove(collection, id).then(done).catch(function () { showToast('Erro ao remover.'); }); }
       else { IEBAStore.remove(LOCAL_KEYS[collection] || collection, id); done(); }
     }
@@ -380,9 +579,13 @@
     btn.addEventListener('click', function (e) {
       e.preventDefault();
       if (window.confirm('Terminar a sessão?')) {
-        if (window.IEBAFirebase && IEBAFirebase.enabled && IEBAFirebase.sdk) { IEBAFirebase.auth.signOut(); }
-        localStorage.removeItem(SESSION_KEY);
-        window.location.href = 'login.html';
+        function sair() {
+          localStorage.removeItem(SESSION_KEY);
+          window.location.href = 'login.html';
+        }
+        if (window.IEBAFirebase && IEBAFirebase.enabled && IEBAFirebase.sdk) {
+          IEBAFirebase.sdk.auth.signOut(IEBAFirebase.auth).then(sair).catch(sair);
+        } else { sair(); }
       }
     });
   });

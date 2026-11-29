@@ -32,3 +32,29 @@ window.IEBAStore = {
     localStorage.setItem(this.key(name), JSON.stringify(items));
   }
 };
+
+(function () {
+  var seed = window.IEBA_SEED;
+  if (!seed) { return; }
+  var map = {
+    events: 'eventos', ministryEvents: 'eventos', announcements: 'comunicados',
+    projects: 'projetos', activities: 'atividades', media: 'midia',
+    services: 'cultos', ministries: 'ministerios', prayerRequests: 'pedidos',
+    contactMessages: 'contactos', donations: 'doacoes', notifications: 'notificacoes',
+    subscribers: 'subscritores', users: 'utilizadores', auditLogs: 'auditoria',
+    fieldUpdates: 'fieldUpdates'
+  };
+  var byKey = {};
+  Object.keys(map).forEach(function (collection) {
+    var key = map[collection];
+    byKey[key] = (byKey[key] || []).concat(seed[collection] || []);
+  });
+  Object.keys(byKey).forEach(function (key) {
+    var storageKey = 'ieba_' + key;
+    var current = [];
+    try { current = JSON.parse(localStorage.getItem(storageKey) || '[]'); } catch (err) { current = []; }
+    if (!current.length && byKey[key].length) {
+      localStorage.setItem(storageKey, JSON.stringify(byKey[key]));
+    }
+  });
+})();

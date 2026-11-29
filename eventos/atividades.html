@@ -9,7 +9,7 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="Atividades | IEBA">
   <meta property="og:description" content="Site institucional da Igreja Evangélica de Bairro D'Ajuda (IEBA), situada no Bairro de Ajuda, em Bissau, Guiné-Bissau.">
-  <meta property="og:image" content="assets/logo/logo.jpg">
+  <meta property="og:image" content="../assets/logo/logo.jpg">
   <link rel="icon" href="../assets/logo/logo.jpg">
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/components.css">
@@ -31,9 +31,10 @@
       <div class="header-nav">
   <nav aria-label="Navegação principal">
     <ul class="main-nav" id="main-nav">
-      <a href="../index.html">Início</a>
-      <a href="../institucional/sobre.html">Sobre</a>
-      <a href="eventos.html">Eventos</a>
+      <li><a href="../index.html">Início</a></li>
+      <li><a href="../institucional/sobre.html">Sobre</a></li>
+      <li><a href="eventos.html">Eventos</a></li>
+      <li><a href="../comunicacao/noticias.html">Notícias</a></li>
       <li class="has-dropdown">
         <a href="../planeamento/plano-geral.html">Plano Geral</a> <span class="caret" aria-hidden="true">▾</span>
         <ul class="dropdown-menu">
@@ -41,7 +42,6 @@
           <li><a href="../planeamento/plano-geral.html">Plano geral da igreja</a></li>
           <li><a href="../planeamento/plano-departamentos.html">Planos dos departamentos</a></li>
           <li><a href="../planeamento/plano-direcao.html">Plano da direção</a></li>
-          <li><a href="liturgia.html">Liturgia dos cultos</a></li>
         </ul>
       </li>
       <li class="has-dropdown">
@@ -52,8 +52,8 @@
         <a href="../campos/campos-missionarios.html">Campos Missionários</a> <span class="caret" aria-hidden="true">▾</span>
         <ul class="dropdown-menu"><li class="dd-title">Igrejas filiais e campos</li><a href="../campos/campo-tchangue.html">Tchangue</a><a href="../campos/campo-sahara.html">Sahara</a><a href="../campos/campo-rucuto.html">Rucuto</a><a href="../campos/campo-ilhas.html">Ilhas</a></ul>
       </li>
-      <a href="../projetos/projetos-sociais.html">Projetos</a>
-      <a href="../midia/midia.html">Mídia</a>
+      <li><a href="../projetos/projetos-sociais.html">Projetos</a></li>
+      <li><a href="../midia/midia.html">Mídia</a></li>
     </ul>
   </nav></div>
     </div>
@@ -84,13 +84,10 @@
     <h2>Programação completa da semana</h2>
     <div class="table-wrap"><table class="schedule-table">
     <thead><tr><th>Dia</th><th>Hora</th><th>Atividade</th><th>Ministério</th><th>Descrição</th></tr></thead>
-    <tbody><tr><td class="day">Domingo</td><td class="time">09h – 10h</td><td>Escola Dominical</td><td>Crianças</td><td>Ensino bíblico para crianças e famílias.</td></tr><tr><td class="day">Domingo</td><td class="time">09h30 – 10h</td><td>Discipulados</td><td>Discipulado</td><td>Acompanhamento e formação na fé.</td></tr><tr><td class="day">Domingo</td><td class="time">10h – 10h30</td><td>Orações</td><td>Ministério de Oração</td><td>Momento comunitário de oração.</td></tr><tr><td class="day">Domingo</td><td class="time">10h30 – 12h30</td><td>Culto Geral / Culto de Irmandade</td><td>IEBA</td><td>Culto principal da congregação.</td></tr><tr><td class="day">Domingo</td><td class="time">16h30 – 18h</td><td>Juventude</td><td>Juventude</td><td>Encontro da Juventude Evangélica.</td></tr><tr><td class="day">Domingo</td><td class="time">19h – 21h</td><td>Estudo Bíblico</td><td>IEBA</td><td>Estudo aprofundado da Palavra de Deus.</td></tr><tr><td class="day">Quarta-feira</td><td class="time">18h – 20h</td><td>Ensaio da Equipa de Louvor</td><td>Louvor</td><td>Preparação musical para os cultos.</td></tr><tr><td class="day">Sexta-feira</td><td class="time">17h – 20h</td><td>Culto das Senhoras (Culto de mindjeris)</td><td>Mulheres</td><td>Encontro das mulheres da igreja.</td></tr><tr><td class="day">Sábado</td><td class="time">16h – 17h</td><td>Sal da Terra</td><td>Sal da Terra</td><td>Encontro da organização de adolescentes e jovens (7 aos 27 anos).</td></tr><tr><td class="day">Sábado</td><td class="time">18h – 20h</td><td>Ensaio da Equipa de Louvor</td><td>Louvor</td><td>Preparação musical para os cultos.</td></tr></tbody></table></div>
+    <tbody data-store-activities><tr><td class="day">Domingo</td><td class="time">09h – 10h</td><td>Escola Dominical</td><td>Crianças</td><td>Ensino bíblico para crianças e famílias.</td></tr><tr><td class="day">Domingo</td><td class="time">09h30 – 10h</td><td>Discipulados</td><td>Discipulado</td><td>Acompanhamento e formação na fé.</td></tr><tr><td class="day">Domingo</td><td class="time">10h – 10h30</td><td>Orações</td><td>Departamento de Oração</td><td>Momento comunitário de oração.</td></tr><tr><td class="day">Domingo</td><td class="time">10h30 – 12h30</td><td>Culto Geral / Culto de Irmandade</td><td>IEBA</td><td>Culto principal da congregação.</td></tr><tr><td class="day">Domingo</td><td class="time">16h30 – 18h</td><td>Juventude</td><td>Juventude</td><td>Encontro da Juventude Evangélica.</td></tr><tr><td class="day">Domingo</td><td class="time">19h – 21h</td><td>Estudo Bíblico</td><td>IEBA</td><td>Estudo aprofundado da Palavra de Deus.</td></tr><tr><td class="day">Quarta-feira</td><td class="time">18h – 20h</td><td>Ensaio da Equipa de Louvor</td><td>Louvor</td><td>Preparação musical para os cultos.</td></tr><tr><td class="day">Sexta-feira</td><td class="time">17h – 20h</td><td>Culto das Senhoras (Culto de mindjeris)</td><td>Mulheres</td><td>Encontro das mulheres da igreja.</td></tr><tr><td class="day">Sábado</td><td class="time">16h – 17h</td><td>Sal da Terra</td><td>Sal da Terra</td><td>Encontro da organização de adolescentes e jovens (7 aos 27 anos).</td></tr><tr><td class="day">Sábado</td><td class="time">18h – 20h</td><td>Ensaio da Equipa de Louvor</td><td>Louvor</td><td>Preparação musical para os cultos.</td></tr></tbody></table></div>
     <div class="note"><strong>Formação e serviço:</strong> as aulas de agropecuária e conservação de alimentos são ações programadas, não atividades semanais. Consulte a página de eventos e fale com <strong>Joaquim Correia</strong> para informações.</div>
   </div></section>
-  <section class="section" data-store-section><div class="wrap">
-    <h2>Atividades adicionadas pelo painel</h2>
-    <div data-store-render="atividades"></div>
-  </div></section></main>
+</main>
   
   <footer class="site-footer">
     <div class="wrap">
@@ -108,7 +105,6 @@
           <li><a href="../comunicacao/pedidos-oracao.html">Pedidos de oração</a></li><li><a href="../financeiro/doacoes.html">Doações</a></li><li><a href="../comunicacao/contactos.html">Contactos</a></li>
           <li><a href="../planeamento/plano-geral.html">Plano geral</a></li>
           <li><a href="../planeamento/plano-departamentos.html">Planos dos departamentos</a></li><li><a href="../planeamento/plano-direcao.html">Plano da direção</a></li>
-          <li><a href="liturgia.html">Liturgia dos cultos</a></li>
           <li><a href="../projetos/projetos-sociais.html">Projetos sociais</a></li>
           <li><a href="../midia/midia.html">Mídia</a></li><li><a href="../campos/campos-missionarios.html">Campos missionários</a></li>
         </ul></div>
@@ -139,10 +135,12 @@
     <button class="lightbox-close" id="lightbox-close" type="button" aria-label="Fechar">×</button>
     <div class="lightbox-inner"><div class="lightbox-visual" id="lightbox-visual"></div><h3 id="lightbox-title" style="color:#fff;margin-top:1rem"></h3></div>
   </div>
+  <script src="../js/seed-data.js"></script>
   <script src="../firebase/config.js"></script>
   <script src="../js/firebase.js"></script>
   <script src="../js/store.js" defer></script>
   <script src="../js/dynamic-content.js" defer></script>
   <script src="../js/app.js" defer></script>
+  
 </body>
 </html>

@@ -28,7 +28,7 @@ module.exports = {
   services: [
     { day: 'Domingo', time: '09h – 10h', name: 'Escola Dominical', ministry: 'Crianças', description: 'Ensino bíblico para crianças e famílias.', active: true },
     { day: 'Domingo', time: '09h30 – 10h', name: 'Discipulados', ministry: 'Discipulado', description: 'Acompanhamento e formação na fé.', active: true },
-    { day: 'Domingo', time: '10h – 10h30', name: 'Orações', ministry: 'Ministério de Oração', description: 'Momento comunitário de oração.', active: true },
+    { day: 'Domingo', time: '10h – 10h30', name: 'Orações', ministry: 'Departamento de Oração', description: 'Momento comunitário de oração.', active: true },
     { day: 'Domingo', time: '10h30 – 12h30', name: 'Culto Geral / Culto de Irmandade', ministry: 'IEBA', description: 'Culto principal da congregação.', active: true },
     { day: 'Domingo', time: '16h30 – 18h', name: 'Juventude', ministry: 'Juventude', description: 'Encontro da Juventude Evangélica.', active: true },
     { day: 'Domingo', time: '19h – 21h', name: 'Estudo Bíblico', ministry: 'IEBA', description: 'Estudo aprofundado da Palavra de Deus.', active: true },
@@ -44,27 +44,27 @@ module.exports = {
       tagline: 'Jovens que amam a Deus e servem a comunidade',
       color: '#0b3d5c', icon: 'users',
       email: 'juevandajuda-@hotmail.com', facebook: 'facebook.com/profile.php?id=100067777688226',
-      description: 'A Juventude Evangélica de Bairro de Ajuda é o ministério que reúne os jovens da IEBA. É a página oficial da Juventude da Igreja Evangélica de Bairro de Ajuda, Guiné-Bissau, com 679 seguidores na sua página oficial. O ministério promove encontros, discipulado, louvor e ações de serviço, formando líderes comprometidos com a fé e com a transformação da sua comunidade.',
+      description: 'A Juventude Evangélica de Bairro de Ajuda é o departamento que reúne os jovens da IEBA. É a página oficial da Juventude da Igreja Evangélica de Bairro de Ajuda, Guiné-Bissau, com 679 seguidores na sua página oficial. O departamento promove encontros, discipulado, louvor e ações de serviço, formando líderes comprometidos com a fé e com a transformação da sua comunidade.',
       objectives: ['Promover o crescimento espiritual dos jovens', 'Formar líderes servidores', 'Incentivar o envolvimento nas atividades da igreja', 'Ser uma presença positiva na comunidade'],
       activities: ['Encontro semanal de juventude (domingo, 16h30 – 18h)', 'Estudo bíblico e discipulado', 'Louvor e adoração', 'Ações solidárias e evangelização'],
       schedule: ['Domingo — 16h30 às 18h: Encontro da Juventude', 'Domingo — 19h às 21h: Estudo Bíblico (em conjunto com a igreja)'],
       note: 'Novos líderes são continuamente formados e encorajados a servir.'
     },
     {
-      slug: 'mulheres', name: 'Ministério das Mulheres', short: 'Mulheres',
+      slug: 'mulheres', name: 'Departamento das Mulheres', short: 'Mulheres',
       tagline: 'Mulheres de fé que se apoiam e servem',
       color: '#8e4b6e', icon: 'heart',
-      description: 'O Ministério das Mulheres da IEBA reúne as irmãs da congregação para culto, oração, formação e companheirismo. Conhecido também como "Culto das Senhoras" ou "Culto de mindjeris", é um espaço de acolhimento, encorajamento e crescimento espiritual para as mulheres da igreja e das famílias da comunidade.',
+      description: 'O Departamento das Mulheres da IEBA reúne as irmãs da congregação para culto, oração, formação e companheirismo. Conhecido também como "Culto das Senhoras" ou "Culto de mindjeris", é um espaço de acolhimento, encorajamento e crescimento espiritual para as mulheres da igreja e das famílias da comunidade.',
       objectives: ['Fortalecer a vida espiritual das mulheres', 'Promover a união e o apoio mútuo', 'Desenvolver ações de cuidado às famílias', 'Incentivar a participação no serviço da igreja'],
       activities: ['Culto das Senhoras (sexta-feira, 17h – 20h)', 'Oração e intercessão', 'Formação bíblica', 'Visitas e apoio às famílias'],
       schedule: ['Sexta-feira — 17h às 20h: Culto das Senhoras'],
       note: 'As atividades são abertas a todas as mulheres interessadas.'
     },
     {
-      slug: 'meninas', name: 'Ministério das Meninas', short: 'Meninas',
+      slug: 'meninas', name: 'Departamento das Meninas', short: 'Meninas',
       tagline: 'Crescer com Deus, uma geração de cada vez',
       color: '#b5658a', icon: 'sparkles',
-      description: 'O Ministério das Meninas acompanha as crianças e adolescentes do sexo feminino da IEBA, oferecendo um espaço seguro de formação bíblica, brincadeiras, amizade e descoberta dos dons que Deus deu a cada uma. Trabalha em coordenação com a Escola Dominical e com as famílias.',
+      description: 'O Departamento das Meninas acompanha as crianças e adolescentes do sexo feminino da IEBA, oferecendo um espaço seguro de formação bíblica, brincadeiras, amizade e descoberta dos dons que Deus deu a cada uma. Trabalha em coordenação com a Escola Dominical e com as famílias.',
       objectives: ['Ensinar a Palavra de Deus às meninas', 'Promover amizades saudáveis', 'Descobrir e desenvolver talentos', 'Apoiar as famílias na formação das filhas'],
       activities: ['Escola Dominical', 'Atividades lúdicas e criativas', 'Ensino bíblico adaptado à idade', 'Encontros e passeios (quando autorizados)'],
       schedule: ['Domingo — 09h às 10h: Escola Dominical'],
@@ -82,34 +82,34 @@ module.exports = {
       verse: 'Mateus 5:13 — Vós sois o sal da terra; e se o sal for insípido, com que se há de salgar?'
     },
     {
-      slug: 'criancas', name: 'Ministério das Crianças', short: 'Crianças',
+      slug: 'criancas', name: 'Departamento das Crianças', short: 'Crianças',
       tagline: 'Acolher e ensinar as crianças no amor de Deus',
       color: '#3f8a73', icon: 'smile',
-      description: 'O Ministério das Crianças da IEBA cuida da formação espiritual das crianças, principalmente através da Escola Dominical. O objetivo é que cada criança conheça o amor de Deus, aprenda a Bíblia e cresça num ambiente seguro, alegre e acolhedor, em parceria com os pais e responsáveis.',
+      description: 'O Departamento das Crianças da IEBA cuida da formação espiritual das crianças, principalmente através da Escola Dominical. O objetivo é que cada criança conheça o amor de Deus, aprenda a Bíblia e cresça num ambiente seguro, alegre e acolhedor, em parceria com os pais e responsáveis.',
       objectives: ['Ensinar a Bíblia de forma adequada à idade', 'Proporcionar um ambiente seguro e acolhedor', 'Apoiar os pais na formação dos filhos', 'Incentivar a oração e o louvor desde cedo'],
       activities: ['Escola Dominical (domingo, 09h – 10h)', 'Cânticos e atividades lúdicas', 'Ensino bíblico ilustrado', 'Atividades especiais em datas comemorativas'],
       schedule: ['Domingo — 09h às 10h: Escola Dominical'],
       note: 'A proteção de menores é prioritária: imagens e dados só são publicados com autorização dos responsáveis legais.'
     },
     {
-      slug: 'missoes', name: 'Ministério de Missões', short: 'Missões',
+      slug: 'missoes', name: 'Departamento de Missões', short: 'Missões',
       tagline: 'Levando o evangelho a cada localidade',
       color: '#1f6f78', icon: 'globe',
-      description: 'O Ministério de Missões coordena o trabalho evangelístico e o acompanhamento das igrejas filiais e campos missionários da IEBA: Tchangue, Sahara, Rucuto e Ilhas. Promove visitas missionárias, discipulado, formação de líderes locais e projetos de apoio às comunidades.',
+      description: 'O Departamento de Missões coordena o trabalho evangelístico e o acompanhamento das igrejas filiais e campos missionários da IEBA: Tchangue, Sahara, Rucuto e Ilhas. Promove visitas missionárias, discipulado, formação de líderes locais e projetos de apoio às comunidades.',
       objectives: ['Coordenar os campos missionários e igrejas filiais', 'Promover a evangelização e o discipulado', 'Formar e acompanhar líderes locais', 'Integrar ações sociais e missionárias'],
       activities: ['Visitas missionárias aos campos', 'Cultos e encontros de evangelização', 'Formação cristã', 'Acompanhamento de projetos e necessidades'],
       schedule: ['Programação definida conforme cada campo missionário'],
       note: 'Ver a área "Igrejas Filiais e Campos Missionários" para detalhes de Tchangue, Sahara, Rucuto e Ilhas.'
     },
     {
-      slug: 'ministerio-oracao', name: 'Ministério de Oração', short: 'Oração',
+      slug: 'ministerio-oracao', name: 'Departamento de Oração', short: 'Oração',
       tagline: 'Oração é o fundamento de tudo',
       color: '#4b5d9c', icon: 'pray',
-      description: 'O Ministério de Oração da IEBA dedica-se à intercessão pela igreja, pelas famílias, pela cidade e pelo país. Recebe e acompanha os pedidos de oração enviados através do formulário público, garantindo confidencialidade e tratamento cuidadoso de cada pedido.',
+      description: 'O Departamento de Oração da IEBA dedica-se à intercessão pela igreja, pelas famílias, pela cidade e pelo país. Recebe e acompanha os pedidos de oração enviados através do formulário público, garantindo confidencialidade e tratamento cuidadoso de cada pedido.',
       objectives: ['Promover a oração comunitária', 'Interceder pelas necessidades da igreja e da comunidade', 'Acompanhar os pedidos recebidos com confidencialidade', 'Incentivar a vida de oração de cada membro'],
       activities: ['Momento de orações no culto de domingo (10h – 10h30)', 'Intercessão e acompanhamento de pedidos', 'Encontros de oração (quando agendados)'],
       schedule: ['Domingo — 10h às 10h30: Orações (durante o culto)'],
-      note: 'Os pedidos de oração são confidenciais: só o administrador geral e o Ministério de Oração podem consultá-los.',
+      note: 'Os pedidos de oração são confidenciais: só o administrador geral e o Departamento de Oração podem consultá-los.',
       link: 'pedidos-oracao.html'
     }
   ],
@@ -117,10 +117,10 @@ module.exports = {
   events: [
     { id: 'culto-evangelizacao', title: 'Culto Especial de Evangelização', short: 'DEZ 12', date: '12 de dezembro de 2026', time: '15h – 17h', location: 'Sede da IEBA — Bairro de Ajuda', ministry: 'IEBA', status: 'A realizar', published: '01/11/2026', featured: true, order: 1, description: 'Culto especial de evangelização com testemunhos, louvor e pregação, aberto a toda a comunidade do Bairro de Ajuda.' },
     { id: 'visita-tchangue', title: 'Visita Missionária a Tchangue', short: 'JAN 10', date: '10 de janeiro de 2027', time: '08h – 18h', location: 'Campo missionário de Tchangue', ministry: 'Missões', status: 'A realizar', published: '05/11/2026', featured: true, order: 2, description: 'Visita da equipa missionária ao campo de Tchangue, com culto, formação e acompanhamento da comunidade local.' },
-    { id: 'formacao-lideres', title: 'Encontro de Formação de Líderes', short: 'JAN 24', date: '24 de janeiro de 2027', time: '09h – 13h', location: 'Sede da IEBA', ministry: 'IEBA', status: 'A realizar', published: '10/11/2026', featured: true, order: 3, description: 'Formação para responsáveis de ministérios e líderes dos campos missionários, com ensino bíblico e planeamento.' },
+    { id: 'formacao-lideres', title: 'Encontro de Formação de Líderes', short: 'JAN 24', date: '24 de janeiro de 2027', time: '09h – 13h', location: 'Sede da IEBA', ministry: 'IEBA', status: 'A realizar', published: '10/11/2026', featured: true, order: 3, description: 'Formação para responsáveis de Departamentos e líderes dos campos missionários, com ensino bíblico e planeamento.' },
     { id: 'campanha-campos', title: 'Campanha de Apoio aos Campos Missionários', short: 'FEV 07', date: '07 de fevereiro de 2027', time: '10h – 12h', location: 'Sede da IEBA', ministry: 'Missões', status: 'A realizar', published: '12/11/2026', featured: true, order: 4, description: 'Campanha de solidariedade para apoio logístico e materiais aos campos de Tchangue, Sahara, Rucuto e Ilhas.' },
     { id: 'festa-criancas', title: 'Festa das Crianças', short: 'DEZ 18', date: '18 de dezembro de 2026', time: '14h – 16h', location: 'Sede da IEBA', ministry: 'Crianças', status: 'A realizar', published: '15/10/2026', featured: false, order: 0, description: 'Momento de comunhão, cânticos e atividades para as crianças da igreja, com autorização dos responsáveis.' },
-    { id: 'aniversario-st-2026', title: 'Aniversário do Sal da Terra', short: 'SET 17', date: '17 de setembro de 2026', time: '16h – 17h', location: 'Sede da IEBA', ministry: 'Sal da Terra', status: 'Realizado', published: '01/09/2026', featured: false, order: 0, description: 'Celebração do aniversário da Organização Missionária Sal da Terra Guiné-Bissau.' },
+    { id: 'aniversario-st-2026', title: 'Aniversário do Sal da Terra', short: 'SET 17', date: '17 de setembro de 2026', time: '16h – 17h', location: 'Sede da IEBA', ministry: 'Sal da Terra', status: 'A realizar', published: '01/09/2026', featured: false, order: 0, description: 'Celebração do aniversário da Organização Missionária Sal da Terra Guiné-Bissau.' },
     { id: 'acao-gracas', title: 'Culto de Ação de Graças', short: 'NOV 29', date: '29 de novembro de 2026', time: '10h30 – 12h30', location: 'Sede da IEBA', ministry: 'IEBA', status: 'Realizado', published: '02/11/2026', featured: false, order: 0, description: 'Culto de ação de graças pelas atividades do ano e testemunhos da congregação.' },
     { id: 'agropecuaria-turma', title: 'Turma de Agropecuária', short: 'AGO 15', date: '15 de agosto de 2026', time: '09h – 12h', location: 'Sede da IEBA', ministry: 'Responsabilidade social', status: 'Realizado', published: '20/07/2026', featured: false, order: 0, description: 'Primeira turma de agropecuária, criação de animais domésticos e conservação de alimentos sem frigorífico.' },
     { id: 'juventude-2019', title: 'Novos Líderes da Juventude', short: 'OUT 11', date: '11 de outubro de 2019', time: '16h30 – 18h', location: 'Bairro de Ajuda, 1. Fase', ministry: 'Juventude', status: 'Arquivado', published: '11/10/2019', featured: false, order: 0, description: 'Encontro de formação e apresentação de novos líderes da Juventude Evangélica do Bairro D\'Ajuda.' },
@@ -129,7 +129,7 @@ module.exports = {
 
   missionFields: [
     { slug: 'tchangue', name: 'Tchangue', tagline: 'Campo missionário', color: '#1f6f78', description: 'Campo missionário da IEBA em Tchangue. As atividades incluem cultos, evangelização, formação cristã e acompanhamento da comunidade local. Esta página apresenta notícias, fotografias, vídeos e necessidades do campo.', status: 'Ativo' },
-    { slug: 'sahara', name: 'Sahara', tagline: 'Igreja filial', color: '#2f7d5b', description: 'Igreja filial da IEBA em Sahara. A congregação desenvolve cultos regulares, trabalhos de evangelização e ações de apoio à comunidade, com acompanhamento do Ministério de Missões.', status: 'Ativo' },
+    { slug: 'sahara', name: 'Sahara', tagline: 'Igreja filial', color: '#2f7d5b', description: 'Igreja filial da IEBA em Sahara. A congregação desenvolve cultos regulares, trabalhos de evangelização e ações de apoio à comunidade, com acompanhamento do Departamento de Missões.', status: 'Ativo' },
     { slug: 'rucuto', name: 'Rucuto', tagline: 'Campo missionário', color: '#a66a2c', description: 'Campo missionário da IEBA em Rucuto. O trabalho missionário foca-se no anúncio do evangelho, no discipulado e na formação de líderes locais, adaptados à realidade da comunidade.', status: 'Ativo' },
     { slug: 'ilhas', name: 'Ilhas', tagline: 'Campo missionário', color: '#2a6f9e', description: 'Campo missionário da IEBA nas Ilhas. As atividades missionárias incluem visitas, cultos e ações evangelísticas, com atenção especial às necessidades logísticas e de formação da comunidade.', status: 'Ativo' }
   ],
@@ -154,7 +154,7 @@ module.exports = {
       upcoming: [
         { name: 'Encontro semanal da Juventude', when: 'Domingo, 16h30 – 18h', note: 'Na sede da IEBA.' },
         { name: 'Noite de louvor e oração', when: 'Data a confirmar', note: 'A anunciar após aprovação.' },
-        { name: 'Visita aos campos missionários', when: 'A agendar', note: 'Em conjunto com o Ministério de Missões.' }
+        { name: 'Visita aos campos missionários', when: 'A agendar', note: 'Em conjunto com o Departamento de Missões.' }
       ],
       past: [
         { when: '2019', name: 'Formação de novos líderes', note: 'Novos líderes incansáveis da Juventude Evangélica do Bairro D\'Ajuda.' },
@@ -179,12 +179,12 @@ module.exports = {
       past: [
         { when: '2022', name: 'Culto de mindjeris', note: 'Encontros regulares de louvor e oração.' },
         { when: '2023', name: 'Apoio às famílias', note: 'Visitas e partilha com as famílias da comunidade.' },
-        { when: '2025', name: 'Aniversário do ministério', note: 'Momento de ação de graças e comunhão.' }
+        { when: '2025', name: 'Aniversário do departamento', note: 'Momento de ação de graças e comunhão.' }
       ],
       gallery: ['Culto das Senhoras', 'Oração em grupo', 'Formação bíblica', 'Visitas às famílias', 'Louvor', 'Partilha de testemunhos']
     },
     meninas: {
-      history: 'O Ministério das Meninas acompanha as crianças e adolescentes do sexo feminino da IEBA, em coordenação com a Escola Dominical e com as famílias. O objetivo é formar uma geração que conhece o amor de Deus desde cedo.',
+      history: 'O Departamento das Meninas acompanha as crianças e adolescentes do sexo feminino da IEBA, em coordenação com a Escola Dominical e com as famílias. O objetivo é formar uma geração que conhece o amor de Deus desde cedo.',
       annualPlan: [
         { period: '1.º Trimestre', theme: 'Conhecer a Bíblia', actions: 'Histórias bíblicas e memorização de versículos.' },
         { period: '2.º Trimestre', theme: 'Amizade e cuidado', actions: 'Atividades em grupo e apoio entre as meninas.' },
@@ -224,7 +224,7 @@ module.exports = {
       gallery: ['Encontro do Sal da Terra', 'Mateus 5:13', 'Evangelização', 'Formação cristã', 'Louvor', 'Aniversário']
     },
     criancas: {
-      history: 'O Ministério das Crianças cresceu à volta da Escola Dominical da IEBA. As famílias confiam os seus filhos para um tempo de ensino bíblico, cânticos e brincadeiras, num ambiente seguro e acolhedor.',
+      history: 'O Departamento das Crianças cresceu à volta da Escola Dominical da IEBA. As famílias confiam os seus filhos para um tempo de ensino bíblico, cânticos e brincadeiras, num ambiente seguro e acolhedor.',
       annualPlan: [
         { period: '1.º Trimestre', theme: 'Deus cria e cuida', actions: 'Histórias da criação e oração de ação de graças.' },
         { period: '2.º Trimestre', theme: 'Amigos de Jesus', actions: 'Ensinos sobre o amor e o perdão.' },
@@ -244,7 +244,7 @@ module.exports = {
       gallery: ['Escola Dominical', 'Cânticos', 'Dramatizações', 'Ensino bíblico', 'Crianças a orar', 'Festa']
     },
     missoes: {
-      history: 'O Ministério de Missões coordena o acompanhamento das igrejas filiais e campos missionários da IEBA — Tchangue, Sahara, Rucuto e Ilhas. O trabalho inclui visitas, evangelização, formação de líderes locais e apoio logístico.',
+      history: 'O Departamento de Missões coordena o acompanhamento das igrejas filiais e campos missionários da IEBA — Tchangue, Sahara, Rucuto e Ilhas. O trabalho inclui visitas, evangelização, formação de líderes locais e apoio logístico.',
       annualPlan: [
         { period: '1.º Trimestre', theme: 'Planeamento missionário', actions: 'Avaliação dos campos e definição de prioridades.' },
         { period: '2.º Trimestre', theme: 'Visitas missionárias', actions: 'Deslocações a Tchangue, Sahara, Rucuto e Ilhas.' },
@@ -264,9 +264,9 @@ module.exports = {
       gallery: ['Campo de Tchangue', 'Sahara', 'Rucuto', 'Ilhas', 'Visita missionária', 'Evangelização']
     },
     'ministerio-oracao': {
-      history: 'O Ministério de Oração acompanha a IEBA desde os seus primeiros encontros, intercedendo pela congregação, pelas famílias e pela cidade. Recebe os pedidos enviados pelo formulário público, com regras rigorosas de confidencialidade.',
+      history: 'O Departamento de Oração acompanha a IEBA desde os seus primeiros encontros, intercedendo pela congregação, pelas famílias e pela cidade. Recebe os pedidos enviados pelo formulário público, com regras rigorosas de confidencialidade.',
       annualPlan: [
-        { period: '1.º Trimestre', theme: 'Oração pela igreja', actions: 'Intercessão pelos cultos, ministérios e liderança.' },
+        { period: '1.º Trimestre', theme: 'Oração pela igreja', actions: 'Intercessão pelos cultos, Departamentos e liderança.' },
         { period: '2.º Trimestre', theme: 'Oração pelas famílias', actions: 'Acompanhamento confidencial dos pedidos recebidos.' },
         { period: '3.º Trimestre', theme: 'Oração pela cidade', actions: 'Encontros de intercessão pela comunidade e pelo país.' },
         { period: '4.º Trimestre', theme: 'Ação de graças', actions: 'Culto de louvor e testemunhos de respostas à oração.' }
@@ -274,7 +274,7 @@ module.exports = {
       upcoming: [
         { name: 'Orações no culto de domingo', when: 'Domingo, 10h – 10h30', note: 'Momento regular de intercessão.' },
         { name: 'Encontro de oração', when: 'A confirmar', note: 'A anunciar após aprovação.' },
-        { name: 'Acompanhamento de pedidos', when: 'Contínuo', note: 'Confidencial e restrito ao ministério.' }
+        { name: 'Acompanhamento de pedidos', when: 'Contínuo', note: 'Confidencial e restrito ao departamento.' }
       ],
       past: [
         { when: '2022', name: 'Momentos de intercessão', note: 'Oração nos cultos gerais.' },
@@ -287,7 +287,7 @@ module.exports = {
 
   directionPlan: {
     title: 'Plano da Direção da IEBA',
-    intro: 'O plano da direção define as prioridades, os objetivos e a forma de acompanhamento da Igreja Evangélica de Bairro D\'Ajuda. É a parte do Plano Geral reservada à coordenação, à governação e à aprovação das ações propostas pelos ministérios.',
+    intro: 'O plano da direção define as prioridades, os objetivos e a forma de acompanhamento da Igreja Evangélica de Bairro D\'Ajuda. É a parte do Plano Geral reservada à coordenação, à governação e à aprovação das ações propostas pelos Departamentos.',
     priorities: [
       { title: 'Fidelidade à Palavra de Deus', text: 'Manter o ensino bíblico como centro de todos os cultos, estudos e formação, com materiais adequados e responsáveis preparados.' },
       { title: 'Fortalecimento da congregação', text: 'Acompanhar as famílias, incentivar a comunhão e garantir que cada membro encontre um lugar de serviço na igreja.' },
@@ -295,9 +295,9 @@ module.exports = {
       { title: 'Boa governação e transparência', text: 'Aprovar publicações, gerir recursos com responsabilidade e manter registos e auditoria em dia.' }
     ],
     goals: [
-      'Reunir e aprovar os planos anuais de todos os ministérios.',
+      'Reunir e aprovar os planos anuais de todos os Departamentos.',
       'Acompanhar mensalmente o andamento das atividades e corrigir desvios.',
-      'Garantir a formação contínua dos responsáveis de ministério e dos campos missionários.',
+      'Garantir a formação contínua dos responsáveis de departamento e dos campos missionários.',
       'Prestar contas à congregação sobre as atividades e a utilização dos recursos.'
     ],
     notes: [
@@ -309,9 +309,9 @@ module.exports = {
   generalProgram: {
     title: 'Programa Geral da IEBA',
     period: 'Programação anual — a confirmar pela igreja',
-    intro: 'O programa geral reúne as atividades regulares e as ênfases temáticas da Igreja Evangélica de Bairro D\'Ajuda. Serve de guia para a congregação e para os ministérios, e poderá ser ajustado conforme as necessidades e confirmação da liderança.',
+    intro: 'O programa geral reúne as atividades regulares e as ênfases temáticas da Igreja Evangélica de Bairro D\'Ajuda. Serve de guia para a congregação e para os Departamentos, e poderá ser ajustado conforme as necessidades e confirmação da liderança.',
     blocks: [
-      { period: '1.º Trimestre', theme: 'Fundamentos da fé', focus: 'Escola Dominical, discipulado e estudo bíblico. Encontros de oração pelas famílias e início das atividades dos ministérios.' },
+      { period: '1.º Trimestre', theme: 'Fundamentos da fé', focus: 'Escola Dominical, discipulado e estudo bíblico. Encontros de oração pelas famílias e início das atividades dos Departamentos.' },
       { period: '2.º Trimestre', theme: 'Evangelização e missões', focus: 'Visitas aos campos de Tchangue, Sahara, Rucuto e Ilhas; ações evangelísticas e formação de líderes locais.' },
       { period: '3.º Trimestre', theme: 'Formação e serviço', focus: 'Culto das Senhoras, Juventude e Sal da Terra; aulas de agropecuária e ações de apoio à comunidade.' },
       { period: '4.º Trimestre', theme: 'Ação de graças e planeamento', focus: 'Cultos especiais, balanço das atividades, redefinição de metas e preparação do programa do ano seguinte.' }
@@ -319,7 +319,7 @@ module.exports = {
     notes: [
       'Calendário definitivo, datas de realização e responsáveis a confirmar pela administração geral.',
       'Todas as atividades constam do fluxo de submissão e aprovação antes de serem publicadas.',
-      'O programa geral é distinto dos programas específicos de cada departamento/ministério.'
+      'O programa geral é distinto dos programas específicos de cada departamento/departamento.'
     ]
   },
 
@@ -334,7 +334,7 @@ module.exports = {
         { title: 'Louvor e adoração', text: 'Cânticos conduzidos pela equipa de louvor.' },
         { title: 'Leitura bíblica', text: 'Leitura das Escrituras e apresentação do tema do culto.' },
         { title: 'Pregação', text: 'Mensagem central da Palavra de Deus.' },
-        { title: 'Oração da igreja', text: 'Intercessão pelas famílias, pelos ministérios e pelos campos missionários.' },
+        { title: 'Oração da igreja', text: 'Intercessão pelas famílias, pelos Departamentos e pelos campos missionários.' },
         { title: 'Celebração da Ceia do Senhor', text: 'Quando agendada pela liderança.' },
         { title: 'Doxologia e bênção final', text: 'Cântico de encerramento e bênção pastoral.' }
       ]
@@ -390,12 +390,63 @@ module.exports = {
     }
   ],
 
+  departments: [
+    {
+      slug: 'missoes', name: 'Departamento de Missões', short: 'Missões', icon: '🌍', tone: 'thumb-teal',
+      areas: ['Sal da Terra', 'Direção de Evangelização', 'Direção de Campos e Missões'],
+      description: 'Coordena a evangelização, o discipulado e o acompanhamento das igrejas filiais e dos campos missionários de Tchangue, Sahara, Rucuto e Ilhas.',
+      page: 'missoes.html'
+    },
+    {
+      slug: 'oracao', name: 'Departamento de Oração', short: 'Oração', icon: '🙏', tone: 'thumb-blue',
+      areas: ['Intercessão', 'Acompanhamento confidencial', 'Oração comunitária'],
+      description: 'Dedica-se à intercessão pela igreja, pelas famílias, pela cidade e pelo país, acompanhando com confidencialidade os pedidos recebidos.',
+      page: 'ministerio-oracao.html'
+    },
+    {
+      slug: 'musica', name: 'Departamento da Música', short: 'Música', icon: '🎶', tone: 'thumb-gold',
+      areas: ['Grupo de Louvor', 'Coral Geral'],
+      description: 'Coordena o louvor e a música dos cultos, com ensaios regulares, formação musical e participação da congregação.',
+      page: 'musica.html'
+    },
+    {
+      slug: 'familia', name: 'Departamento da Família', short: 'Família', icon: '👨‍👩‍👧', tone: 'thumb-plum',
+      areas: ['Homens', 'Mulheres', 'Crianças'],
+      description: 'Promove a formação e o acompanhamento das famílias, com atividades específicas para homens, mulheres e crianças.',
+      page: 'familia.html'
+    },
+    {
+      slug: 'desenvolvimento-social', name: 'Departamento de Desenvolvimento Social', short: 'Desenvolvimento Social', icon: '🤝', tone: 'thumb-teal',
+      areas: ['Coordenação dos Projetos'],
+      description: 'Planeia e acompanha os projetos sociais da igreja, identificando necessidades e mobilizando apoio para as famílias e a comunidade.',
+      page: 'projetos-sociais.html'
+    },
+    {
+      slug: 'acompanhamento-pastoral', name: 'Departamento de Monitoramento e Assistência Pastoral', short: 'Acompanhamento Pastoral', icon: '💛', tone: 'thumb-blue',
+      areas: ['Acompanhamento', 'Visitas', 'Cuidado pastoral'],
+      description: 'Acompanha os membros e as famílias, realiza visitas e oferece apoio pastoral com discrição e respeito.',
+      page: 'acompanhamento-pastoral.html'
+    },
+    {
+      slug: 'trabalhos-praticos', name: 'Departamento de Trabalhos Práticos', short: 'Trabalhos Práticos', icon: '🌱', tone: 'thumb-gold',
+      areas: ['Agropecuária', 'Criação de animais domésticos', 'Conservação de alimentos sem frigorífico'],
+      description: 'Desenvolve ações de formação prática em agropecuária, criação de animais e conservação de alimentos, em apoio à segurança alimentar das famílias.',
+      page: 'trabalhos-praticos.html'
+    },
+    {
+      slug: 'eventos', name: 'Departamento de Eventos', short: 'Eventos', icon: '📅', tone: 'thumb-blue',
+      areas: ['Comissão de Eventos'],
+      description: 'Planeia e organiza os eventos programados nos planos da igreja, em conjunto com os demais departamentos.',
+      page: 'eventos.html'
+    }
+  ],
+
   churchLeadership: {
     title: 'Direção da Igreja',
-    intro: 'A direção da IEBA é responsável pela coordenação geral da igreja, pela aprovação de publicações, pela gestão dos recursos e pelo acompanhamento dos ministérios e dos campos missionários. Os nomes e cargos definitivos serão publicados após autorização.',
+    intro: 'A direção da IEBA é responsável pela coordenação geral da igreja, pela aprovação de publicações, pela gestão dos recursos e pelo acompanhamento dos Departamentos e dos campos missionários. Os nomes e cargos definitivos serão publicados após autorização.',
     roles: [
       { role: 'Pastor / Responsável geral', duty: 'Coordenação espiritual e administrativa da igreja; aprovação final de conteúdos e decisões.' },
-      { role: 'Pastor adjunto / Vice-responsável', duty: 'Apoio à liderança, acompanhamento dos ministérios e substituição quando necessário.' },
+      { role: 'Pastor adjunto / Vice-responsável', duty: 'Apoio à liderança, acompanhamento dos Departamentos e substituição quando necessário.' },
       { role: 'Secretário(a) geral', duty: 'Registos, atas, documentação institucional e comunicação interna.' },
       { role: 'Tesoureiro(a)', duty: 'Gestão e registo das contribuições, com transparência e prestação de contas.' },
       { role: 'Responsável de Louvor', duty: 'Coordenação da equipa de louvor e dos ensaios da igreja.' },
@@ -412,9 +463,13 @@ module.exports = {
     { id: 'aniversario-sal', title: 'Aniversário do Sal da Terra', date: '17 de setembro de 2020', source: 'Organização Missionária Sal da Terra GB', active: true, text: 'A Organização Missionária Sal da Terra Guiné-Bissau celebrou mais um ano de existência com uma mensagem de parabéns e renovação do compromisso.' },
     { id: 'culto-dominical', title: 'Convite ao culto dominical', date: 'Comunicado IEBA', source: 'Comunicado da igreja', active: true, text: 'Todos são convidados para o culto geral de domingo, às 10h30, na sede da IEBA no Bairro de Ajuda. Crianças, jovens e adultos têm espaço neste momento de comunhão.' },
     { id: 'escola-dominical-noticia', title: 'Inscrições para a Escola Dominical', date: 'Comunicado IEBA', source: 'Comunicado da igreja', active: true, text: 'Estão abertas as inscrições para a Escola Dominical, que decorre aos domingos das 09h às 10h. Os responsáveis convidam as famílias a trazerem as crianças.' },
-    { id: 'missoes-visita', title: 'Visita aos campos missionários', date: 'Comunicado IEBA', source: 'Ministério de Missões', active: true, text: 'O Ministério de Missões prepara uma nova visita a Tchangue, Sahara, Rucuto e Ilhas. Mais informações serão partilhadas após aprovação da administração.' },
-    { id: 'culto-senhoras-noticia', title: 'Encontro das Senhoras', date: 'Comunicado IEBA', source: 'Ministério das Mulheres', active: true, text: 'O Culto das Senhoras decorre todas as sextas-feiras, das 17h às 20h, com louvor, oração e formação bíblica. A participação está aberta a todas as mulheres.' },
+    { id: 'missoes-visita', title: 'Visita aos campos missionários', date: 'Comunicado IEBA', source: 'Departamento de Missões', active: true, text: 'O Departamento de Missões prepara uma nova visita a Tchangue, Sahara, Rucuto e Ilhas. Mais informações serão partilhadas após aprovação da administração.' },
+    { id: 'culto-senhoras-noticia', title: 'Encontro das Senhoras', date: 'Comunicado IEBA', source: 'Departamento das Mulheres', active: true, text: 'O Culto das Senhoras decorre todas as sextas-feiras, das 17h às 20h, com louvor, oração e formação bíblica. A participação está aberta a todas as mulheres.' },
     { id: 'agropecuaria-noticia', title: 'Aulas de agropecuária', date: 'Comunicado IEBA', source: 'Responsabilidade social', active: true, text: 'A IEBA prepara aulas de agropecuária, criação de animais domésticos e conservação de alimentos sem frigorífico. Informações com Joaquim Correia.' },
-    { id: 'pedidos-oracao-noticia', title: 'Pedidos de oração', date: 'Comunicado IEBA', source: 'Ministério de Oração', active: true, text: 'O Ministério de Oração continua a receber pedidos através do formulário do site. Todos os pedidos são tratados com confidencialidade.' }
+    { id: 'pedidos-oracao-noticia', title: 'Pedidos de oração', date: 'Comunicado IEBA', source: 'Departamento de Oração', active: true, text: 'O Departamento de Oração continua a receber pedidos através do formulário do site. Todos os pedidos são tratados com confidencialidade.' },
+    { id: 'publicacao-geral-ieba', title: 'Publicação geral da IEBA', date: 'Comunicado IEBA', source: 'IEBA · Publicação genérica', active: true, tone: 'thumb-gold', text: 'Comunicado de caráter geral da Igreja Evangélica de Bairro D\'Ajuda. Informações institucionais definitivas serão publicadas após confirmação e aprovação da administração da igreja.' },
+    { id: 'atualizacao-site-ieba', title: 'Atualização dos conteúdos do site', date: 'Comunicado IEBA', source: 'IEBA · Publicação genérica', active: true, tone: 'thumb-teal', text: 'Esta publicação reúne informações gerais sobre o site institucional. Conteúdos específicos de ministérios, eventos e projetos dependem de confirmação pelos responsáveis e aprovação da administração.' },
+    { id: 'nota-privacidade-ieba', title: 'Nota sobre privacidade e contacto', date: 'Comunicado IEBA', source: 'IEBA · Publicação genérica', active: true, tone: 'thumb-blue', text: 'Pedidos de oração e mensagens enviadas através do site são tratados de forma privada e não são publicados automaticamente. Para informações oficiais, utilize os canais de contacto da igreja.' }
   ]
 };
+

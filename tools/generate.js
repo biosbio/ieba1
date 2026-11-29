@@ -16,7 +16,7 @@ const ROUTE_RULES = [
   [/^campo-.*\.html$/, 'campos'],
   [/^(jovens|mulheres|meninas|sal-da-terra|criancas|missoes|ministerio-oracao)\.html$/, 'ministerios'],
   [/^plano-.*\.html$/, 'planeamento'],
-  [/^(eventos|atividades|liturgia)\.html$/, 'eventos'],
+  [/^(eventos|atividades)\.html$/, 'eventos'],
   [/^campos-missionarios\.html$/, 'campos'],
   [/^(noticias|pedidos-oracao|contactos|notificacoes)\.html$/, 'comunicacao'],
   [/^projetos-sociais\.html$/, 'projetos'],
@@ -48,7 +48,9 @@ function rewriteLinks(html, destRel) {
     })
     .replace(/(href|src)="((?:css|js|assets|firebase)\/[^"]+)"/g, function (m, attr, target) {
       return attr + '="' + prefix + target + '"';
-    });
+    })
+    .replace(/<meta property="og:image" content="assets\/logo\/logo.jpg">/g,
+      '<meta property="og:image" content="' + (prefix || '') + 'assets/logo/logo.jpg">');
 }
 
 function write(rel, html) {
@@ -59,8 +61,10 @@ function write(rel, html) {
   console.log('  . ' + dest);
 }
 
-function linkItem(href, label, key, active) {
-  return '<a href="' + href + '"' + (key === active ? ' class="active" aria-current="page"' : '') + '>' + e(label) + '</a>';
+function linkItem(href, label, key, active, wrapInLi) {
+  var a = '<a href="' + href + '"' + (key === active ? ' class="active" aria-current="page"' : '') + '>' + e(label) + '</a>';
+  if (wrapInLi) { a = '<li>' + a + '</li>'; }
+  return a;
 }
 
 function navHTML(active) {
@@ -69,9 +73,10 @@ function navHTML(active) {
   return `
   <nav aria-label="Navegação principal">
     <ul class="main-nav" id="main-nav">
-      ${linkItem('index.html', 'Início', 'inicio', active)}
-      ${linkItem('sobre.html', 'Sobre', 'sobre', active)}
-      ${linkItem('eventos.html', 'Eventos', 'eventos', active)}
+      ${linkItem('index.html', 'Início', 'inicio', active, true)}
+      ${linkItem('sobre.html', 'Sobre', 'sobre', active, true)}
+      ${linkItem('eventos.html', 'Eventos', 'eventos', active, true)}
+      ${linkItem('noticias.html', 'Notícias', 'noticias', active, true)}
       <li class="has-dropdown">
         ${linkItem('plano-geral.html', 'Plano Geral', 'plano', active)} <span class="caret" aria-hidden="true">▾</span>
         <ul class="dropdown-menu">
@@ -79,7 +84,6 @@ function navHTML(active) {
           <li><a href="plano-geral.html">Plano geral da igreja</a></li>
           <li><a href="plano-departamentos.html">Planos dos departamentos</a></li>
           <li><a href="plano-direcao.html">Plano da direção</a></li>
-          <li><a href="liturgia.html">Liturgia dos cultos</a></li>
         </ul>
       </li>
       <li class="has-dropdown">
@@ -90,8 +94,8 @@ function navHTML(active) {
         ${linkItem('campos-missionarios.html', 'Campos Missionários', 'campos', active)} <span class="caret" aria-hidden="true">▾</span>
         <ul class="dropdown-menu"><li class="dd-title">Igrejas filiais e campos</li>${fieldLinks}</ul>
       </li>
-      ${linkItem('projetos-sociais.html', 'Projetos', 'projetos', active)}
-      ${linkItem('midia.html', 'Mídia', 'midia', active)}
+      ${linkItem('projetos-sociais.html', 'Projetos', 'projetos', active, true)}
+      ${linkItem('midia.html', 'Mídia', 'midia', active, true)}
     </ul>
   </nav>`;
 }
@@ -121,7 +125,6 @@ function footerHTML() {
           <li><a href="pedidos-oracao.html">Pedidos de oração</a></li><li><a href="doacoes.html">Doações</a></li><li><a href="contactos.html">Contactos</a></li>
           <li><a href="plano-geral.html">Plano geral</a></li>
           <li><a href="plano-departamentos.html">Planos dos departamentos</a></li><li><a href="plano-direcao.html">Plano da direção</a></li>
-          <li><a href="liturgia.html">Liturgia dos cultos</a></li>
           <li><a href="projetos-sociais.html">Projetos sociais</a></li>
           <li><a href="midia.html">Mídia</a></li><li><a href="campos-missionarios.html">Campos missionários</a></li>
         </ul></div>
@@ -204,11 +207,13 @@ function layout(o) {
     <button class="lightbox-close" id="lightbox-close" type="button" aria-label="Fechar">×</button>
     <div class="lightbox-inner"><div class="lightbox-visual" id="lightbox-visual"></div><h3 id="lightbox-title" style="color:#fff;margin-top:1rem"></h3></div>
   </div>
+  <script src="js/seed-data.js"></script>
   <script src="firebase/config.js"></script>
   <script src="js/firebase.js"></script>
   <script src="js/store.js" defer></script>
   <script src="js/dynamic-content.js" defer></script>
   <script src="js/app.js" defer></script>
+  ${(o.extraScripts || []).map(function (s) { return '<script src="' + a(s) + '" defer></script>'; }).join('')}
 </body>
 </html>`;
 }
@@ -285,7 +290,7 @@ function ministryCard(m) {
 function serviceTable() {
   return `<div class="table-wrap"><table class="schedule-table">
     <thead><tr><th>Dia</th><th>Hora</th><th>Atividade</th><th>Ministério</th><th>Descrição</th></tr></thead>
-    <tbody>${C.services.map(function (s) {
+    <tbody data-store-activities>${C.services.map(function (s) {
       return '<tr><td class="day">' + e(s.day) + '</td><td class="time">' + e(s.time) + '</td><td>' + e(s.name) + '</td><td>' + e(s.ministry) + '</td><td>' + e(s.description) + '</td></tr>';
     }).join('')}</tbody></table></div>`;
 }
@@ -309,23 +314,15 @@ function ministryExtra(slug) {
     </div>
   </div></section>
   <section class="section"><div class="wrap">
-    <h2>Próximos eventos</h2>
-    <p class="lead">Atividades a realizar, sujeitas a aprovação da administração geral.</p>
-    <div class="grid grid-3" style="margin-top:2rem">${d.upcoming.map(function (u) {
-      return '<article class="card program-card"><div class="period">' + e(u.when) + '</div><div class="card-body"><h3 class="theme">' + e(u.name) + '</h3><p>' + e(u.note) + '</p></div></article>';
-    }).join('')}</div>
-  </div></section>
-  <section class="section section-alt"><div class="wrap">
-    <h2>Eventos realizados</h2>
-    <div class="timeline" style="margin-top:2rem">${d.past.map(function (p) {
-      return '<div class="timeline-item"><span class="timeline-date">' + e(p.when) + '</span><h3>' + e(p.name) + '</h3><p>' + e(p.note) + '</p></div>';
-    }).join('')}</div>
-  </div></section>
-  <section class="section"><div class="wrap">
     <h2>Plano anual</h2>
     <div class="program-grid" style="margin-top:2rem">${d.annualPlan.map(function (pl) {
       return '<article class="card program-card"><div class="period">' + e(pl.period) + '</div><div class="card-body"><h3 class="theme">' + e(pl.theme) + '</h3><p>' + e(pl.actions) + '</p></div></article>';
     }).join('')}</div>
+  </div></section>
+  <section class="section" data-store-section><div class="wrap">
+    <h2>Eventos do ministério</h2>
+    <p class="lead">Cada evento fica visível apenas nesta página até o administrador geral o adicionar aos eventos gerais.</p>
+    <div data-store-ministry-events="${a(slug)}" style="margin-top:2rem"></div>
   </div></section>
   <section class="section section-alt"><div class="wrap">
     <h2>Fotografias</h2>
@@ -344,6 +341,192 @@ function ministryExtra(slug) {
 const featuredEvents = C.events.filter(function (ev) { return ev.featured; })
   .sort(function (a, b) { return (a.order || 0) - (b.order || 0); });
 
+function ministrySlug(name) {
+  var found = C.ministries.filter(function (m) {
+    return m.name === name || m.short === name || m.slug === name;
+  })[0];
+  return found ? found.slug : String(name || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+
+function buildSeed() {
+  var publishedAt = '2026-11-24T09:00:00.000Z';
+  var seed = {
+    events: C.events.map(function (ev, i) {
+      return Object.assign({}, ev, {
+        id: 'pub-ev-' + ev.id,
+        ministryId: ministrySlug(ev.ministry),
+        fase: ev.status === 'Realizado' || ev.status === 'Cancelado' || ev.status === 'Arquivado' ? ev.status : 'A realizar',
+        price: ev.price || 'Participação livre',
+        contact: ev.contact || 'geral@ieba.gw',
+        details: ev.details || 'Encontro aberto à comunidade; informações na secretaria da IEBA.',
+        status: 'published', general: true, approvedBy: 'admin', approvedAt: publishedAt,
+        publishedAt: new Date(Date.parse('2026-11-28T09:00:00.000Z') - i * 86400000).toISOString(), createdBy: 'admin'
+      });
+    }),
+    ministryEvents: [],
+    announcements: C.news.map(function (n, i) {
+      return Object.assign({}, n, {
+        id: 'pub-news-' + n.id, title: n.title, date: n.date, text: n.text, source: n.source,
+        featured: !!n.active, status: 'published', approvedBy: 'admin', approvedAt: publishedAt,
+        publishedAt: new Date(Date.parse('2026-11-28T10:00:00.000Z') - i * 86400000).toISOString(), createdBy: 'admin'
+      });
+    }),
+    projects: C.projects.map(function (p, i) {
+      return Object.assign({}, p, {
+        id: 'pub-proj-' + i, progress: [72, 45, 30, 60, 15][i % 5], status: 'Em curso',
+        approvedBy: 'admin', publishedAt: publishedAt, createdBy: 'admin'
+      });
+    }),
+    activities: C.services.map(function (s, i) {
+      return Object.assign({}, s, {
+        id: 'pub-act-' + i, status: 'published', approvedBy: 'admin', publishedAt: publishedAt, createdBy: 'admin'
+      });
+    }),
+    services: C.services.map(function (s, i) {
+      return Object.assign({}, s, { id: 'pub-srv-' + i, status: 'published', approvedBy: 'admin', publishedAt: publishedAt });
+    }),
+    media: [],
+    ministries: C.ministries.map(function (m) {
+      return Object.assign({}, m, { id: 'pub-min-' + m.slug, status: 'Ativo', approvedBy: 'admin', publishedAt: publishedAt });
+    })
+  };
+  Object.keys(C.ministryDetails).forEach(function (slug) {
+    var d = C.ministryDetails[slug];
+    var name = (C.ministries.filter(function (m) { return m.slug === slug; })[0] || {}).name || slug;
+    (d.upcoming || []).forEach(function (u, i) {
+      seed.ministryEvents.push({
+        id: 'pub-me-' + slug + '-up-' + i, title: u.name, date: u.when, details: u.note,
+        ministry: name, ministryId: slug, fase: 'A realizar', price: 'Participação livre',
+        contact: 'geral@ieba.gw',
+        status: 'published', general: false, approvedBy: 'admin', approvedAt: publishedAt,
+        publishedAt: publishedAt, createdBy: 'admin'
+      });
+    });
+    (d.past || []).forEach(function (p, i) {
+      seed.ministryEvents.push({
+        id: 'pub-me-' + slug + '-past-' + i, title: p.name, date: p.when, details: p.note,
+        ministry: name, ministryId: slug, fase: 'Realizado', price: 'Participação livre',
+        contact: 'geral@ieba.gw',
+        status: 'published', general: false, approvedBy: 'admin', approvedAt: publishedAt,
+        publishedAt: publishedAt, createdBy: 'admin'
+      });
+    });
+  });
+  var people = ['Ana Catarina Semedo', 'João Baptista Naímo', 'Maria Helena Camará', 'Pedro Alberto Sanhá',
+    'Fatima Abdulai', 'Carlos Miguel Gomes', 'Rosa Maria Embaló', 'Alberto João Mendes',
+    'Gracinda Sofia Lopes', 'Miguel Ângelo Correia'];
+  seed.prayerRequests = [
+    ['Oração pela família e pelos filhos', 'Recebido', true],
+    ['Pedido de cura e saúde', 'Em acompanhamento', true],
+    ['Oração pelo trabalho e sustento', 'Concluído', false],
+    ['Intercessão pela igreja e pelos líderes', 'Recebido', false],
+    ['Oração pelos estudos e exames', 'Em acompanhamento', true],
+    ['Pedido de paz no lar', 'Concluído', true],
+    ['Oração pelos campos missionários', 'Recebido', false],
+    ['Acompanhamento espiritual de um familiar', 'Em acompanhamento', true],
+    ['Oração por uma viagem segura', 'Concluído', false],
+    ['Pedido de orientação para uma decisão', 'Recebido', true]
+  ].map(function (r, i) {
+    return { id: 'PR-' + (1042 - i), name: r[2] ? people[i] : (i % 3 === 0 ? 'Pedido anónimo' : people[i]),
+      contact: r[2] ? 'contacto@ieba.gw' : '', request: r[0], status: r[1], confidential: r[2],
+      createdAt: '2026-11-' + String(24 - (i % 10)).padStart(2, '0') + 'T09:00:00.000Z',
+      handledBy: r[1] === 'Recebido' ? '' : 'Ministério de Oração',
+      response: r[1] === 'Concluído' ? 'Pedido acompanhado em oração e concluído pelo Ministério de Oração.' : '',
+      statusAprovacao: 'published', approvedBy: 'admin' };
+  });
+  seed.contactMessages = [
+    ['Informações sobre as aulas de agropecuária', 'Gostaria de saber onde e quando decorrem as aulas de agropecuária.'],
+    ['Horário do culto de domingo', 'Podem confirmar o horário do culto geral de domingo?'],
+    ['Apoio aos campos missionários', 'Como posso apoiar materialmente os campos missionários?'],
+    ['Pedido de visita pastoral', 'Solicito uma visita pastoral a uma família da comunidade.'],
+    ['Inscrição na Escola Dominical', 'Quero inscrever duas crianças na Escola Dominical.'],
+    ['Pedido de oração urgente', 'Peço oração por um membro da família que está doente.'],
+    ['Colaboração com o louvor', 'Gostaria de colaborar com a equipa de louvor.'],
+    ['Informações sobre o Sal da Terra', 'Que idades participam no Sal da Terra e onde decorre?'],
+    ['Contacto com o Ministério das Mulheres', 'Gostaria de falar com a responsável do ministério das mulheres.'],
+    ['Agradecimento', 'Agradeço a acolhida na comunidade e peço continuidade em oração.']
+  ].map(function (r, i) {
+    return { id: 'MSG-' + (210 - i), name: people[i], email: 'contacto' + (i + 1) + '@exemplo.gw',
+      subject: r[0], message: r[1], createdAt: '2026-11-' + String(24 - (i % 10)).padStart(2, '0') + 'T10:30:00.000Z',
+      status: i % 2 === 0 ? 'Pendente' : 'Respondido',
+      response: i % 2 === 0 ? '' : 'Mensagem recebida e encaminhada ao departamento competente.',
+      approvedBy: 'admin' };
+  });
+  seed.donations = [
+    ['D-2026-028', 'Contribuinte anónimo', 'Online', 'Missões', '20 000 FCFA', 'Confirmado'],
+    ['D-2026-027', 'Família Semedo', 'Tradicional', 'Sustentação', '50 000 FCFA', 'Confirmado'],
+    ['D-2026-026', 'Grupo de Jovens', 'Tradicional', 'Projetos sociais', '35 000 FCFA', 'Confirmado'],
+    ['D-2026-025', 'Contribuinte anónimo', 'Online', 'Louvor', '10 000 FCFA', 'Pendente'],
+    ['D-2026-024', 'Família Nalo', 'Online', 'Escola Dominical', '15 000 FCFA', 'Confirmado'],
+    ['D-2026-023', 'Senhoras da IEBA', 'Tradicional', 'Oração', '25 000 FCFA', 'Confirmado'],
+    ['D-2026-022', 'Contribuinte anónimo', 'Online', 'Missões', '30 000 FCFA', 'Pendente'],
+    ['D-2026-021', 'Família Camará', 'Tradicional', 'Sustentação', '40 000 FCFA', 'Confirmado'],
+    ['D-2026-020', 'Departamento de Crianças', 'Tradicional', 'Crianças', '18 000 FCFA', 'Confirmado'],
+    ['D-2026-019', 'Contribuinte anónimo', 'Online', 'Projetos sociais', '12 000 FCFA', 'Confirmado']
+  ].map(function (r, i) {
+    return { id: r[0], reference: r[0], name: r[1], channel: r[2], purpose: r[3], value: r[4], status: r[5],
+      createdAt: '2026-11-' + String(24 - (i % 10)).padStart(2, '0') + 'T08:00:00.000Z',
+      paymentMethod: r[2] === 'Online' ? 'Transferência / cartão' : 'Oferta presencial',
+      confirmedBy: r[5] === 'Confirmado' ? 'Administração IEBA' : '' };
+  });
+  seed.notifications = [
+    ['Culto geral de domingo', 'Convite para o culto geral de domingo, às 10h30, na sede da IEBA.', 'lembretes'],
+    ['Reunião de líderes', 'Convocação dos responsáveis de ministério para a reunião mensal.', 'eventos'],
+    ['Escola Dominical', 'Lembrete das inscrições abertas para a Escola Dominical.', 'novidades'],
+    ['Visita aos campos missionários', 'Atualização sobre a próxima visita aos campos missionários.', 'eventos'],
+    ['Pedidos de oração', 'O Ministério de Oração continua a receber pedidos pelo site.', 'novidades'],
+    ['Encontro das senhoras', 'O culto das senhoras decorre todas as sextas-feiras, das 17h às 20h.', 'lembretes']
+  ].map(function (n, i) {
+    return { id: 'NOT-' + (60 - i), title: n[0], message: n[1], topic: n[2],
+      createdAt: '2026-11-' + String(24 - i).padStart(2, '0') + 'T07:00:00.000Z',
+      status: 'Registada', sent: false, approvedBy: 'admin' };
+  });
+  seed.subscribers = people.slice(0, 8).map(function (name, i) {
+    return { id: 'SUB-' + (30 + i), name: name, email: 'subscritor' + (i + 1) + '@exemplo.gw',
+      phone: '9' + String(50000000 + i * 11111), channel: i % 2 === 0 ? 'email' : 'sms',
+      topics: ['novidades', i % 3 === 0 ? 'eventos' : 'lembretes'], status: 'Ativo',
+      createdAt: '2026-11-' + String(20 - i).padStart(2, '0') + 'T06:00:00.000Z' };
+  });
+  seed.users = [
+    { id: 'user-admin', name: 'Administrador Geral', email: 'admin@ieba.gw', role: 'admin',
+      pages: [], status: 'Ativo', scope: 'Todo o site', createdAt: '2026-01-15T08:00:00.000Z' }
+  ].concat(C.ministries.slice(0, 6).map(function (m, i) {
+    return { id: 'user-' + m.slug, name: 'Responsável ' + m.short, email: m.slug + '@ieba.gw',
+      role: 'leader', pages: ['dashboard', 'eventos', 'atividades', 'comunicados', 'pedidos', 'contactos'],
+      status: i === 5 ? 'Pendente' : 'Ativo', scope: m.name, createdAt: '2026-02-' + String(10 + i).padStart(2, '0') + 'T08:00:00.000Z' };
+  }));
+  seed.auditLogs = seed.events.slice(0, 6).map(function (ev, i) {
+    return { id: 'AUD-' + (100 + i), createdAt: ev.publishedAt, createdBy: 'Administrador Geral',
+      action: 'Aprovou e publicou evento', resource: ev.title, result: 'Sucesso' };
+  }).concat(seed.announcements.slice(0, 4).map(function (n, i) {
+    return { id: 'AUD-' + (110 + i), createdAt: n.publishedAt, createdBy: 'Administrador Geral',
+      action: 'Publicou comunicado', resource: n.title, result: 'Sucesso' };
+  }));
+
+  seed.fieldUpdates = [];
+  C.missionFields.forEach(function (f, fi) {
+    [
+      ['Visita missionária e encontro com a comunidade', 'Visita de acompanhamento ao campo missionário, com encontro com a comunidade local e partilha da Palavra de Deus.', '13/11/2026'],
+      ['Culto especial e evangelização', 'Culto especial de evangelização com louvor, testemunhos e pregação, aberto a toda a comunidade.', '20/11/2026'],
+      ['Relatório de atividades', 'Resumo das atividades realizadas no campo, com destaques, necessidades e próximos passos.', '27/11/2026']
+    ].forEach(function (u, i) {
+      seed.fieldUpdates.push({
+        id: 'pub-field-' + f.slug + '-' + i, field: f.slug, fieldName: f.name,
+        title: u[0], summary: u[1], date: u[2],
+        details: u[1] + ' Informações complementares disponíveis com o Departamento de Missões da IEBA.',
+        author: 'Departamento de Missões', status: 'published', approvedBy: 'admin',
+        publishedAt: '2026-11-' + String(27 - i).padStart(2, '0') + 'T09:00:00.000Z',
+        createdAt: '2026-11-' + String(20 - i).padStart(2, '0') + 'T09:00:00.000Z'
+      });
+    });
+  });
+
+  return seed;
+}
+
+write('js/seed-data.js', 'window.IEBA_SEED = ' + JSON.stringify(buildSeed(), null, 2) + ';\n');
+
 fs.readdirSync(ROOT).filter(function (f) {
   return f.endsWith('.html') && f !== 'index.html';
 }).forEach(function (f) { fs.unlinkSync(path.join(ROOT, f)); });
@@ -360,7 +543,7 @@ write('index.html', layout({
       <span class="eyebrow">Bem-vindo à IEBA</span>
       <h1>Uma comunidade de fé, esperança e serviço em Bissau</h1>
       <p>A Igreja Evangélica de Bairro D'Ajuda acolhe pessoas de todas as idades para ouvir a Palavra de Deus, orar juntas e servir a comunidade. Ficamos situados no Bairro de Ajuda, atrás da Escola Attadamun.</p>
-      <div class="hero-actions"><a class="btn btn-primary" href="pedidos-oracao.html">Pedir oração</a><a class="btn btn-outline" href="sobre.html">Conhecer a igreja</a></div>
+      <div class="hero-actions"><a class="btn btn-outline" href="sobre.html">Conhecer a igreja</a></div>
     </div>
     <aside class="hero-card" aria-label="Informações rápidas">
       <h3>Encontre-nos</h3>
@@ -374,7 +557,7 @@ write('index.html', layout({
     <div class="note note-info"><strong>Destaques:</strong> somente o administrador geral pode marcar, ordenar e retirar eventos desta secção. Os destaques atuais são provisórios, até à ativação do painel administrativo.</div>
     <div class="carousel" data-carousel-auto>
       <button class="carousel-btn carousel-prev" type="button" aria-label="Evento anterior">‹</button>
-      <div class="carousel-track auto" data-store-carousel="eventos">${featuredEvents.map(eventCard).join('')}</div>
+      <div class="carousel-track auto" data-store-carousel="eventos"></div>
       <button class="carousel-btn carousel-next" type="button" aria-label="Evento seguinte">›</button>
     </div>
     <div style="text-align:center;margin-top:1rem"><a class="btn btn-outline-dark" href="eventos.html">Ver todos os eventos</a></div>
@@ -383,13 +566,13 @@ write('index.html', layout({
     <div class="note note-info"><strong>Gestão:</strong> as notícias passam automaticamente neste carrossel. O administrador geral pode retirar qualquer notícia desta apresentação sem a eliminar.</div>
     <div class="carousel" data-carousel-auto>
       <button class="carousel-btn carousel-prev" type="button" aria-label="Notícia anterior">‹</button>
-      <div class="carousel-track auto" data-store-carousel="comunicados">${C.news.filter(function (n) { return n.active; }).map(newsCard).join('')}</div>
+      <div class="carousel-track auto" data-store-carousel="comunicados"></div>
       <button class="carousel-btn carousel-next" type="button" aria-label="Notícia seguinte">›</button>
     </div>
     <div style="text-align:center;margin-top:1rem"><a class="btn btn-outline-dark" href="noticias.html">Ver todas as notícias</a></div>
   </div></section>
   <section class="section section-alt"><div class="wrap">${sectionHead('Atividades da semana', 'Um olhar sobre a rotina regular — de segunda a domingo')}
-    <div class="grid grid-3">${[C.services[3], C.services[7], C.services[8]].map(function (s) {
+    <div class="grid grid-3" data-store-activities-grid>${[C.services[3], C.services[7], C.services[8]].map(function (s) {
       return '<div class="card"><div class="card-body"><span class="badge badge-blue">' + e(s.day) + ' · ' + e(s.time) + '</span><h3 class="card-title" style="margin-top:0.75rem">' + e(s.name) + '</h3><p style="font-size:0.88rem;color:var(--muted);margin:0">' + e(s.description) + '</p></div></div>';
     }).join('')}</div>
     <div style="text-align:center;margin-top:1.5rem"><a class="btn btn-outline-dark" href="atividades.html">Ver todas as atividades</a></div>
@@ -464,7 +647,7 @@ write('eventos.html', layout({
     <div class="note note-info"><strong>Destaques:</strong> somente o administrador geral pode marcar, ordenar e retirar eventos desta secção. Os destaques atuais são provisórios, até à ativação do painel administrativo.</div>
     <div class="carousel" data-carousel-auto>
       <button class="carousel-btn carousel-prev" type="button" aria-label="Evento anterior">‹</button>
-      <div class="carousel-track auto" data-store-carousel="eventos">${featuredEvents.map(eventCard).join('')}</div>
+      <div class="carousel-track auto" data-store-carousel="eventos"></div>
       <button class="carousel-btn carousel-next" type="button" aria-label="Evento seguinte">›</button>
     </div>
   </div></section>
@@ -477,15 +660,8 @@ write('eventos.html', layout({
       <button class="filter-btn" type="button" data-filter="cancelado">Cancelado</button>
       <button class="filter-btn" type="button" data-filter="arquivado">Arquivado</button>
     </div>
-    <ul class="agenda">${C.events.map(function (ev) {
-      var slug = ev.status.toLowerCase().replace(/ /g, '-');
-      return '<li data-filter-item="' + a(slug) + '"><span class="ag-day">' + e(ev.date) + '</span><span class="ag-name">' + e(ev.title) + '<small>' + e(ev.ministry) + ' · ' + e(ev.location) + '</small></span><span class="ag-time">' + e(ev.status) + '</span></li>';
-    }).join('')}</ul>
+    <ul class="agenda" data-store-agenda="eventos"></ul>
     <div class="note note-info"><strong>Regra:</strong> eventos e destaques são aprovados pelo administrador geral. A data de publicação é distinta da data de realização.</div>
-  </div></section>
-  <section class="section" data-store-section><div class="wrap">
-    <h2>Eventos adicionados pelo painel</h2>
-    <div data-store-render="eventos"></div>
   </div></section>`
 }));
 
@@ -514,10 +690,7 @@ write('atividades.html', layout({
     ${serviceTable()}
     <div class="note"><strong>Formação e serviço:</strong> as aulas de agropecuária e conservação de alimentos são ações programadas, não atividades semanais. Consulte a página de eventos e fale com <strong>${e(S.contactAgriculture)}</strong> para informações.</div>
   </div></section>
-  <section class="section" data-store-section><div class="wrap">
-    <h2>Atividades adicionadas pelo painel</h2>
-    <div data-store-render="atividades"></div>
-  </div></section>`
+`
 }));
 
 /* ---------------- JOVENS ---------------- */
@@ -585,7 +758,9 @@ write('meninas.html', layout({
     <div style="text-align:center"><span class="sticker">Bem-vindas!</span><span class="sticker teal">Amigas de Deus</span><span class="sticker plum">Crescendo juntas</span></div>
     <div class="grid grid-3" style="margin-top:2rem">
       ${C.ministries[2].objectives.map(function (o, i) {
-        return '<article class="card"><div class="thumb ' + ['', 'thumb-teal', 'thumb-plum'][i] + '"><span class="thumb-label">' + ['📖', '🎨', '💛'][i] + '</span></div><div class="card-body"><h3 class="card-title">' + e(o) + '</h3></div></article>';
+        var tones = ['', 'thumb-teal', 'thumb-plum', 'thumb-gold', 'thumb-blue'];
+        var icons = ['📖', '🎨', '💛', '🌸', '🙏'];
+        return '<article class="card"><div class="thumb ' + tones[i % tones.length] + '"><span class="thumb-label">' + icons[i % icons.length] + '</span></div><div class="card-body"><h3 class="card-title">' + e(o) + '</h3></div></article>';
       }).join('')}
     </div>
     <div class="grid grid-2" style="margin-top:1.5rem">
@@ -634,7 +809,9 @@ write('criancas.html', layout({
     <div style="text-align:center"><span class="sticker teal">Escola Dominical</span><span class="sticker">Domingo, 09h</span></div>
     <div class="cmd-grid grid grid-3" style="margin-top:2rem">
       ${C.ministries[4].objectives.map(function (o, i) {
-        return '<article class="card"><div class="thumb ' + ['thumb-teal', 'thumb-gold', 'thumb-blue'][i] + '"><span class="thumb-label">' + ['✏️', '🎵', '🙏'][i] + '</span></div><div class="card-body"><h3 class="card-title">' + e(o) + '</h3></div></article>';
+        var tones = ['thumb-teal', 'thumb-gold', 'thumb-blue', 'thumb-plum', ''];
+        var icons = ['✏️', '🎵', '🙏', '🎨', '📖'];
+        return '<article class="card"><div class="thumb ' + tones[i % tones.length] + '"><span class="thumb-label">' + icons[i % icons.length] + '</span></div><div class="card-body"><h3 class="card-title">' + e(o) + '</h3></div></article>';
       }).join('')}
     </div>
     <div class="note note-info" style="margin-top:2rem"><strong>Proteção de menores:</strong> ${e(C.ministries[4].note)}</div>
@@ -906,9 +1083,7 @@ write('campos-missionarios.html', layout({
   </div></section>
   <section class="section section-alt"><div class="wrap">
     <h2>Atualizações recentes</h2>
-    <div class="grid grid-2">${C.missionFields.map(function (f) {
-      return '<article class="card card-plain"><div class="card-body"><span class="badge badge-blue">' + e(f.name) + '</span><h3 class="card-title" style="margin-top:0.75rem">Atualização do campo de ' + e(f.name) + '</h3><p style="font-size:0.9rem;color:var(--muted)">Publicação de exemplo — substituir por conteúdo aprovado.</p></div></article>';
-    }).join('')}</div>
+    <div class="grid grid-2" data-store-field-updates-all></div>
     <div class="note note-info"><strong>Gestão:</strong> nenhuma publicação fica visível sem aprovação do administrador geral.</div>
   </div></section>`
 }));
@@ -932,9 +1107,7 @@ C.missionFields.forEach(function (f, idx) {
       </div>
     </div></section>
     <section class="section section-alt"><div class="wrap"><h2>Atualizações do campo</h2>
-      <ul class="agenda">${['Visita missionária e encontro com a comunidade', 'Culto especial e evangelização', 'Relatório de atividades'].map(function (t) {
-        return '<li><span class="ag-day">' + e(f.name) + '</span><span class="ag-name">' + e(t) + '<small>Publicação de exemplo</small></span><span class="ag-time">→</span></li>';
-      }).join('')}</ul>
+      <ul class="agenda" data-store-field-updates="${a(f.slug)}"></ul>
     </div></section>
     <section class="section"><div class="wrap"><h2>Galeria</h2>
       <div class="mosaic">${galleryTiles(['Culto no campo', 'Encontro de jovens', 'Evangelização', 'Comunidade local', 'Visita missionária', 'Formação', 'Louvor', 'Crianças'])}</div>
@@ -950,10 +1123,22 @@ C.missionFields.forEach(function (f, idx) {
       </div>
       <div style="text-align:center;margin-top:2rem"><a class="btn btn-primary" href="doacoes.html">Apoiar missões</a></div>
     </div></section>`
-  }));
-});
+   }));
+ });
 
-/* ---------------- PLANO GERAL DA IGREJA (compila todos os planos) ---------------- */
+ write('campos/atualizacao-detalhe.html', layout({
+   title: 'Detalhes da atualização', active: 'campos',
+   desc: 'Informações detalhadas sobre atualizações dos campos missionários.',
+   extraScripts: ['../js/field-update-detail.js'],
+   content: `
+   ${crumb([['Início', 'index.html'], ['Campos Missionários', 'campos-missionarios.html'], ['Detalhes da atualização']])}
+   ${heroBand({ title: 'Atualização do campo', sub: 'Informações detalhadas da publicação', eyebrow: 'Missões', icon: '🌍', variant: 'variant-teal' })}
+   <section class="section"><div class="wrap">
+     <div id="field-update-detail"><p class="text-muted">A carregar a publicação…</p></div>
+   </div></section>`
+ }));
+
+ /* ---------------- PLANO GERAL DA IGREJA (compila todos os planos) ---------------- */
 write('plano-geral.html', layout({
   title: 'Plano Geral da IEBA', active: 'plano',
   content: `
@@ -969,7 +1154,6 @@ write('plano-geral.html', layout({
     <div class="grid grid-4" style="margin-top:1.5rem">
       <a class="card" href="plano-departamentos.html" style="color:inherit;text-decoration:none"><div class="card-body"><div class="icon-box">🗂️</div><h3 class="card-title">Planos dos Departamentos</h3><p style="font-size:0.88rem;color:var(--muted)">Planos anuais de cada ministério e organização.</p></div><div class="card-footer"><span class="card-link">Abrir →</span></div></a>
       <a class="card" href="plano-direcao.html" style="color:inherit;text-decoration:none"><div class="card-body"><div class="icon-box">🧭</div><h3 class="card-title">Plano da Direção</h3><p style="font-size:0.88rem;color:var(--muted)">Prioridades, metas e governação da igreja.</p></div><div class="card-footer"><span class="card-link">Abrir →</span></div></a>
-      <a class="card" href="liturgia.html" style="color:inherit;text-decoration:none"><div class="card-body"><div class="icon-box">📖</div><h3 class="card-title">Liturgia dos Cultos</h3><p style="font-size:0.88rem;color:var(--muted)">Ordem de serviço dos encontros regulares.</p></div><div class="card-footer"><span class="card-link">Abrir →</span></div></a>
       <a class="card" href="campos-missionarios.html" style="color:inherit;text-decoration:none"><div class="card-body"><div class="icon-box">🌍</div><h3 class="card-title">Planos Missionários</h3><p style="font-size:0.88rem;color:var(--muted)">Atividades e necessidades dos quatro campos.</p></div><div class="card-footer"><span class="card-link">Abrir →</span></div></a>
     </div>
   </div></section>
@@ -1058,31 +1242,6 @@ write('plano-direcao.html', layout({
   </div></section>`
 }));
 
-/* ---------------- LITURGIA DOS CULTOS ---------------- */
-write('liturgia.html', layout({
-  title: 'Liturgia dos Cultos', active: 'plano',
-  content: `
-  ${crumb([['Início', 'index.html'], ['Plano geral', 'plano-geral.html'], ['Liturgia dos cultos']])}
-  ${heroBand({ title: 'Liturgia dos Cultos', sub: 'Ordem dos cultos e encontros da IEBA, para orientar a congregação e os responsáveis.', eyebrow: 'Ordem de serviço', icon: '📖', variant: 'variant-gold' })}
-  <section class="section"><div class="wrap">
-    <div class="doc-toolbar">
-      <span class="doc-label">Documento oficial da IEBA</span>
-      <button class="btn btn-blue btn-sm" type="button" data-print>🖨 Imprimir / Guardar PDF</button>
-      <a class="btn btn-outline-dark btn-sm" href="assets/pdfs/liturgia.pdf" download>⬇ Descarregar PDF</a>
-    </div>
-    ${C.liturgies.map(function (l) {
-      return `<article class="card" style="margin-bottom:1.5rem"><div class="card-body">
-        <div class="project-top"><h2 style="margin:0">${e(l.name)}</h2><span class="badge badge-gold">${e(l.when)}</span></div>
-        <p class="text-muted">${e(l.note)}</p>
-        <ol class="liturgy-steps" style="margin-top:1.75rem">${l.steps.map(function (s) {
-          return '<li><h3>' + e(s.title) + '</h3><p>' + e(s.text) + '</p></li>';
-        }).join('')}</ol>
-      </div></article>`;
-    }).join('')}
-    <div class="note note-info"><strong>Aprovação:</strong> a liturgia definitiva deve ser confirmada pela liderança da igreja antes de ser considerada oficial.</div>
-  </div></section>`
-}));
-
 /* ---------------- TODAS AS NOTÍCIAS ---------------- */
 write('noticias.html', layout({
   title: 'Notícias e Comunicados', active: 'noticias',
@@ -1091,11 +1250,7 @@ write('noticias.html', layout({
   ${heroBand({ title: 'Notícias e Comunicados', sub: 'Todas as notícias ativas da IEBA, por ordem de cadastro.', eyebrow: 'Informação da igreja', icon: '📰', variant: 'variant-blue' })}
   <section class="section"><div class="wrap">
     <div class="note note-info"><strong>Gestão:</strong> o administrador geral pode retirar uma notícia da apresentação pública sem a eliminar.</div>
-    <div class="grid grid-3">${C.news.filter(function (n) { return n.active; }).map(newsCard).join('')}</div>
-  </div></section>
-  <section class="section section-alt" data-store-section><div class="wrap">
-    <h2>Comunicados publicados pelo painel</h2>
-    <div data-store-render="comunicados"></div>
+    <div class="grid grid-3" data-store-render="comunicados"></div>
   </div></section>`
 }));
 
@@ -1139,9 +1294,6 @@ C.events.forEach(function (ev) {
           <h2>Sobre o evento</h2>
           <p>${e(ev.description)}</p>
           ${ev.featured ? '<div class="note note-info"><strong>Em destaque:</strong> este evento foi selecionado pelo administrador geral para a página inicial.</div>' : ''}
-          <h2>Liturgia</h2>
-          <p>Consulte a ordem de serviço prevista para este encontro.</p>
-          <a class="btn btn-outline-dark" href="liturgia.html">Ver liturgia dos cultos →</a>
         </article>
         <div class="card"><div class="card-body">
           <h3>Detalhes</h3>
@@ -1151,6 +1303,9 @@ C.events.forEach(function (ev) {
             <li><span class="ico">◷</span><div><strong>Horário</strong><span>${e(ev.time)}</span></div></li>
             <li><span class="ico">📍</span><div><strong>Local</strong><span>${e(ev.location)}</span></div></li>
             <li><span class="ico">👥</span><div><strong>Organização</strong><span>${e(ev.ministry)}</span></div></li>
+            <li><span class="ico">💰</span><div><strong>Preço / participação</strong><span>${e(ev.price || 'A confirmar')}</span></div></li>
+            <li><span class="ico">☎</span><div><strong>Contacto</strong><span>${e(ev.contact || 'A confirmar')}</span></div></li>
+            <li><span class="ico">ℹ️</span><div><strong>Detalhes adicionais</strong><span>${e(ev.details || 'A confirmar')}</span></div></li>
             <li><span class="ico">🏷️</span><div><strong>Estado</strong><span>${e(ev.status)}</span></div></li>
           </ul>
           <a class="btn btn-blue btn-block" href="contactos.html">Pedir informações</a>
@@ -1165,6 +1320,18 @@ C.events.forEach(function (ev) {
   }));
 });
 
+write('eventos/evento-detalhe.html', layout({
+  title: 'Detalhes do evento', active: 'eventos',
+  desc: 'Informações detalhadas sobre eventos da IEBA.',
+  extraScripts: ['../js/event-detail.js'],
+  content: `
+  ${crumb([['Início', 'index.html'], ['Eventos', 'eventos.html'], ['Detalhes do evento']])}
+  ${heroBand({ title: 'Detalhes do evento', sub: 'Preço, horário, local e informações adicionais', eyebrow: 'IEBA', icon: '📅', variant: 'variant-gold' })}
+  <section class="section"><div class="wrap">
+    <div id="evento-detalhe"><p class="text-muted">A carregar detalhes do evento…</p></div>
+  </div></section>`
+}));
+
 /* ---------------- ADMIN — painel completo ---------------- */
 const adminNav = [
   { group: 'GERAL', items: [['dashboard.html', '▦', 'Painel geral', 'dashboard']] },
@@ -1176,7 +1343,8 @@ const adminNav = [
   { group: 'COMUNICAÇÃO', items: [
     ['comunicados.html', '📢', 'Comunicados', 'comunicados'],
     ['notificacoes.html', '🔔', 'Notificações', 'notificacoes'],
-    ['pedidos-oracao.html', '🙏', 'Pedidos de oração', 'pedidos'], ['contactos.html', '✉', 'Mensagens', 'contactos']
+    ['subscritores.html', '👥', 'Subscritores', 'subscritores'],
+    ['pedidos-oracao.html', '🙏', 'Pedidos de oração', 'pedidos'], ['relatorio-pedidos.html', '📊', 'Relatório anual', 'relatorioPedidos'], ['contactos.html', '✉', 'Mensagens', 'contactos']
   ] },
   { group: 'SISTEMA', items: [
     ['doacoes.html', '💛', 'Doações', 'doacoes'], ['utilizadores.html', '🔐', 'Utilizadores', 'utilizadores'],
@@ -1232,6 +1400,7 @@ function adminPage(key, title, subtitle, body) {
   </div></div>
   <div class="admin-toast" id="admin-toast" role="status"></div>
   <script src="../firebase/config.js"></script>
+  <script src="../js/seed-data.js"></script>
   <script src="../js/firebase.js"></script>
   <script src="../js/store.js" defer></script>
   <script src="../js/dynamic-content.js" defer></script>
@@ -1251,10 +1420,24 @@ function aTable(headers, rows) {
     '</tr></thead><tbody>' + rows.join('') + '</tbody></table></div>';
 }
 
+function dyn(label, source, filter, trend, icon, link) {
+  return {
+    label: label, raw: true,
+    value: '<span data-stat-count="' + a(source) + '"' + (filter ? ' data-stat-filter="' + a(filter) + '"' : '') + '>—</span>',
+    trend: trend, icon: icon, link: link
+  };
+}
+
+function dynL(label, source, filter, trend, icon, link) {
+  var stat = dyn(label, source, filter, trend, icon);
+  stat.link = link;
+  return stat;
+}
+
 function aStats(items) {
   return '<div class="a-stats">' + items.map(function (s) {
     var inner = '<div class="stat-top"><span class="label">' + e(s.label) + '</span><span class="stat-ico">' + s.icon + '</span></div>' +
-      '<div class="value">' + e(s.value) + '</div><div class="trend' + (s.down ? ' down' : '') + '">' + e(s.trend) + '</div>' +
+      '<div class="value">' + (s.raw ? String(s.value) : e(s.value)) + '</div><div class="trend' + (s.down ? ' down' : '') + '">' + e(s.trend) + '</div>' +
       (s.link ? '<span class="stat-link">Abrir →</span>' : '');
     return s.link
       ? '<a class="a-stat a-stat-link" href="' + a(s.link) + '">' + inner + '</a>'
@@ -1266,7 +1449,9 @@ function aModal(id, title, fields, storeKey) {
   return `<div class="a-modal" id="${id}"><div class="a-modal-box">
     <div class="a-modal-head"><h3>${e(title)}</h3><button class="a-modal-close" type="button" aria-label="Fechar">×</button></div>
     <form data-admin-form${storeKey ? ' data-store-key="' + a(storeKey) + '"' : ''}><div class="a-modal-body">${fields.map(function (f) {
-      return '<div class="a-field"><label>' + e(f[0]) + '</label><input name="' + a(f[3] || f[0]) + '" type="' + (f[2] || 'text') + '" placeholder="' + a(f[1]) + '"></div>';
+      var name = f[2] ? f[1] : f[0];
+      var placeholder = f[2] ? (f[3] || '') : f[1];
+      return '<div class="a-field"><label>' + e(f[0]) + '</label><input name="' + a(name) + '" type="' + (f[2] || 'text') + '" placeholder="' + a(placeholder) + '"></div>';
     }).join('')}</div>
     <div class="a-modal-foot"><button class="a-btn a-btn-ghost" type="button" data-modal-cancel>Cancelar</button><button class="a-btn a-btn-gold" type="submit">Guardar</button></div>
     </form></div></div>`;
@@ -1286,10 +1471,10 @@ function aUserModal(mode) {
   return `<div class="a-modal" id="${modalId}"><div class="a-modal-box" style="max-width:620px">
     <div class="a-modal-head"><h3>${title}</h3><button class="a-modal-close" type="button" aria-label="Fechar">×</button></div>
     <form data-admin-form data-store-key="utilizadores" data-store-mode="${editing ? 'edit' : 'add'}"><div class="a-modal-body">
-      <input type="hidden" name="role" value="responsavel">
+      <input type="hidden" name="role" value="leader">
       <div class="a-field"><label>Nome completo</label><input name="name" placeholder="Nome do responsável" required></div>
       <div class="a-field"><label>Email</label><input name="email" type="email" placeholder="responsavel@ieba.gw" required></div>
-      <div class="a-field"><label>Palavra-passe</label><input name="password" type="text" placeholder="Senha de acesso" required></div>
+      <div class="note note-info">A conta deve ser criada no Firebase Authentication. A senha é definida pelo administrador no Firebase e nunca é guardada neste site.</div>
       <div class="a-field"><label>Páginas autorizadas</label>${pageOptions}</div>
     </div><div class="a-modal-foot"><button class="a-btn a-btn-ghost" type="button" data-modal-cancel>Cancelar</button><button class="a-btn a-btn-gold" type="submit">${submit}</button></div></form>
   </div></div>`;
@@ -1320,6 +1505,21 @@ function aPlanProgress() {
   </div></div>`;
 }
 
+function aMessageModal() {
+  return `<div class="a-modal" id="modal-message-edit"><div class="a-modal-box" style="max-width:600px">
+    <div class="a-modal-head"><h3>Editar mensagem</h3><button class="a-modal-close" type="button" aria-label="Fechar">×</button></div>
+    <form data-admin-form data-store-key="contactMessages" data-store-mode="edit"><div class="a-modal-body">
+      <div class="a-field"><label>Remetente</label><input name="name"></div>
+      <div class="a-field"><label>Email</label><input name="email" type="email"></div>
+      <div class="a-field"><label>Assunto</label><input name="subject"></div>
+      <div class="a-field"><label>Mensagem</label><textarea name="message"></textarea></div>
+      <div class="a-field"><label>Estado</label><select name="status"><option>Pendente</option><option>Lido</option><option>Respondido</option></select></div>
+      <div class="a-field"><label>Resposta (registo interno)</label><textarea name="response"></textarea></div>
+      <div class="note note-info">A resposta ao remetente é enviada por email, fora desta plataforma. Abrir a mensagem para leitura marca-a como Lido.</div>
+    </div><div class="a-modal-foot"><button class="a-btn a-btn-ghost" type="button" data-modal-cancel>Cancelar</button><button class="a-btn a-btn-gold" type="submit">Guardar alterações</button></div></form>
+  </div></div>`;
+}
+
 function aPrayerModal() {
   return `<div class="a-modal" id="modal-pedido"><div class="a-modal-box">
     <div class="a-modal-head"><h3>Pedido de oração</h3><button class="a-modal-close" type="button" aria-label="Fechar">×</button></div>
@@ -1338,34 +1538,52 @@ function aContentModal(kind, mode) {
   var id = 'modal-' + kind + (editing ? '-edit' : '');
   var titles = { evento: 'evento', comunicado: 'comunicado', atividade: 'atividade', midia: 'item de mídia' };
   var title = (editing ? 'Editar ' : 'Novo ') + titles[kind];
-  var submit = editing ? 'Guardar alterações' : 'Publicar';
+  var submit = editing ? 'Guardar alterações' : 'Guardar rascunho';
   var fields = {
     evento: [
       ['Título', 'title', 'text', 'Nome do evento'],
       ['Data', 'date', 'text', 'DD/MM/AAAA'],
       ['Horário', 'time', 'text', '10h30 – 12h30'],
       ['Local', 'location', 'text', 'Sede da IEBA'],
-      ['Ministério', 'ministry', 'text', 'IEBA'],
+      ['Ministério', 'ministry', 'select', '', ['IEBA'].concat(C.ministries.map(function (m) { return m.name; }))],
+      ['Imagem (ficheiro ou URL)', 'image', 'image', 'https://...'],
+      ['Fase do evento', 'fase', 'select', '', ['A realizar', 'Realizado', 'Cancelado', 'Arquivado']],
+      ['Preço / participação', 'price', 'text', 'Ex.: Entrada gratuita'],
+      ['Contacto para informações', 'contact', 'text', 'Email ou telefone'],
+      ['Detalhes adicionais', 'details', 'textarea', 'Informações importantes para os participantes'],
       ['Descrição', 'description', 'textarea', 'Descrição do evento']
     ],
     comunicado: [
       ['Título', 'title', 'text', 'Título do comunicado'],
       ['Data', 'date', 'text', 'DD/MM/AAAA'],
+      ['Imagem (ficheiro ou URL)', 'image', 'image', 'https://...'],
       ['Texto', 'text', 'textarea', 'Conteúdo do comunicado']
     ],
     atividade: [
       ['Atividade', 'name', 'text', 'Nome da atividade'],
       ['Dia', 'day', 'text', 'Domingo'],
       ['Horário', 'time', 'text', '09h – 10h'],
-      ['Ministério', 'ministry', 'text', 'IEBA']
+      ['Ministério', 'ministry', 'select', '', ['IEBA'].concat(C.ministries.map(function (m) { return m.name; }))],
+      ['Imagem (ficheiro ou URL)', 'image', 'image', 'https://...']
     ],
     midia: [
       ['Título', 'title', 'text', 'Nome da fotografia ou vídeo'],
       ['Álbum / Evento', 'album', 'text', 'Ex.: Culto dominical'],
+      ['Imagem (ficheiro ou URL)', 'image', 'image', 'https://...'],
       ['Descrição', 'description', 'textarea', 'Legenda da mídia']
     ]
   }[kind];
   var body = fields.map(function (f) {
+    if (f[2] === 'select') {
+      return '<div class="a-field"><label>' + e(f[0]) + '</label><select name="' + a(f[1]) + '">' +
+        (f[4] || []).map(function (o) { return '<option value="' + a(o) + '">' + e(o) + '</option>'; }).join('') +
+        '</select></div>';
+    }
+    if (f[2] === 'image') {
+      return '<div class="a-field"><label>' + e(f[0]) + '</label>' +
+        '<input type="file" accept="image/*" data-image-input aria-label="Escolher imagem">' +
+        '<input name="' + a(f[1]) + '" type="url" placeholder="' + a(f[3]) + '" style="margin-top:.5rem"></div>';
+    }
     if (f[2] === 'textarea') {
       return '<div class="a-field"><label>' + e(f[0]) + '</label><textarea name="' + a(f[1]) + '" placeholder="' + a(f[3]) + '" required></textarea></div>';
     }
@@ -1379,7 +1597,55 @@ function aContentModal(kind, mode) {
     <div class="a-modal-head"><h3>${title}</h3><button class="a-modal-close" type="button" aria-label="Fechar">×</button></div>
     <form data-admin-form data-store-key="${key}" data-store-mode="${editing ? 'edit' : 'add'}"><div class="a-modal-body">
       ${body}${featured}
+      <div class="note note-info">O registo fica como rascunho. Aprove e publique na tabela de gestão depois de confirmado.</div>
     </div><div class="a-modal-foot"><button class="a-btn a-btn-ghost" type="button" data-modal-cancel>Cancelar</button><button class="a-btn a-btn-gold" type="submit">${submit}</button></div></form>
+  </div></div>`;
+}
+
+function aMinistryEventModal(mode) {
+  var editing = mode === 'edit';
+  var id = editing ? 'modal-ministry-event-edit' : 'modal-ministry-event';
+  var options = C.ministries.map(function (m) {
+    return '<option value="' + a(m.slug) + '">' + e(m.name) + '</option>';
+  }).join('');
+  return `<div class="a-modal" id="${id}"><div class="a-modal-box" style="max-width:620px">
+    <div class="a-modal-head"><h3>${editing ? 'Editar evento do ministério' : 'Novo evento do ministério'}</h3><button class="a-modal-close" type="button" aria-label="Fechar">×</button></div>
+    <form data-admin-form data-store-key="ministryEvents" data-store-mode="${editing ? 'edit' : 'add'}"><div class="a-modal-body">
+      <input type="hidden" name="general" value="false">
+      <div class="a-field"><label>Título</label><input name="title" placeholder="Nome do evento" required></div>
+      <div class="a-field"><label>Data</label><input name="date" placeholder="DD/MM/AAAA" required></div>
+      <div class="a-field"><label>Horário</label><input name="time" placeholder="10h30 – 12h30"></div>
+      <div class="a-field"><label>Local</label><input name="location" placeholder="Sede da IEBA"></div>
+      <div class="a-field"><label>Imagem (ficheiro ou URL)</label><input type="file" accept="image/*" data-image-input aria-label="Escolher imagem"><input name="image" type="url" placeholder="Ou cole uma URL https://..." style="margin-top:.5rem"></div>
+      <div class="a-field"><label>Ministério</label><select name="ministry" required>${options}</select></div>
+      <div class="a-field"><label>Fase do evento</label><select name="fase"><option>A realizar</option><option>Realizado</option><option>Cancelado</option><option>Arquivado</option></select></div>
+      <div class="a-field"><label>Preço / participação</label><input name="price" placeholder="Ex.: Entrada gratuita"></div>
+      <div class="a-field"><label>Contacto para informações</label><input name="contact" placeholder="Email ou telefone"></div>
+      <div class="a-field"><label>Detalhes adicionais</label><textarea name="details" placeholder="Informações importantes"></textarea></div>
+      <div class="a-field"><label>Descrição</label><textarea name="description" placeholder="Descrição do evento"></textarea></div>
+      <div class="note note-info">O evento fica visível apenas na página do ministério. O administrador geral pode adicioná-lo aos eventos gerais, onde passa a aparecer por ordem de publicação.</div>
+    </div><div class="a-modal-foot"><button class="a-btn a-btn-ghost" type="button" data-modal-cancel>Cancelar</button><button class="a-btn a-btn-gold" type="submit">${editing ? 'Guardar alterações' : 'Guardar rascunho'}</button></div></form>
+  </div></div>`;
+}
+
+function aFieldUpdateModal(mode) {
+  var editing = mode === 'edit';
+  var id = editing ? 'modal-field-update-edit' : 'modal-field-update';
+  var options = C.missionFields.map(function (f) {
+    return '<option value="' + a(f.slug) + '">' + e(f.name) + '</option>';
+  }).join('');
+  return `<div class="a-modal" id="${id}"><div class="a-modal-box" style="max-width:620px">
+    <div class="a-modal-head"><h3>${editing ? 'Editar atualização do campo' : 'Nova atualização do campo'}</h3><button class="a-modal-close" type="button" aria-label="Fechar">×</button></div>
+    <form data-admin-form data-store-key="fieldUpdates" data-store-mode="${editing ? 'edit' : 'add'}"><div class="a-modal-body">
+      <div class="a-field"><label>Título</label><input name="title" placeholder="Título da publicação" required></div>
+      <div class="a-field"><label>Campo missionário</label><select name="field" required>${options}</select></div>
+      <div class="a-field"><label>Data</label><input name="date" placeholder="DD/MM/AAAA"></div>
+      <div class="a-field"><label>Resumo</label><textarea name="summary" placeholder="Resumo da publicação" required></textarea></div>
+      <div class="a-field"><label>Detalhes</label><textarea name="details" placeholder="Informações detalhadas"></textarea></div>
+      <div class="a-field"><label>Imagem (ficheiro ou URL)</label><input type="file" accept="image/*" data-image-input aria-label="Escolher imagem"><input name="image" type="url" placeholder="Ou cole uma URL https://..." style="margin-top:.5rem"></div>
+      <div class="a-field"><label>Origem</label><input name="author" placeholder="Departamento de Missões"></div>
+      <div class="note note-info">A publicação fica como rascunho até ser aprovada pelo administrador geral.</div>
+    </div><div class="a-modal-foot"><button class="a-btn a-btn-ghost" type="button" data-modal-cancel>Cancelar</button><button class="a-btn a-btn-gold" type="submit">${editing ? 'Guardar alterações' : 'Guardar rascunho'}</button></div></form>
   </div></div>`;
 }
 
@@ -1396,9 +1662,9 @@ function aComunicadoModal() {
 }
 
 function aActions(label) {
-  return '<div class="a-actions"><button class="a-btn a-btn-ghost a-btn-sm" type="button" data-generic-edit title="Editar" aria-label="Editar">✏️</button>' +
-    '<button class="a-btn a-btn-primary a-btn-sm" type="button" data-toast="' + a(label) + ' publicado">Publicar</button>' +
-    '<button class="a-btn a-btn-danger a-btn-sm" type="button" data-generic-remove title="Remover" aria-label="Remover">🗑</button></div>';
+  return '<div class="a-actions"><button class="a-btn a-btn-ghost a-btn-sm" type="button" disabled title="Registo de exemplo — edite registos reais">✏️</button>' +
+    '<button class="a-btn a-btn-primary a-btn-sm" type="button" disabled title="Registo de exemplo — aprove registos reais">Publicar</button>' +
+    '<button class="a-btn a-btn-danger a-btn-sm" type="button" disabled title="Registo de exemplo — remova registos reais">🗑</button></div>';
 }
 
 write('admin/login.html', `<!DOCTYPE html>
@@ -1432,6 +1698,7 @@ write('admin/login.html', `<!DOCTYPE html>
   </div></div>
   <div class="admin-toast" id="admin-toast" role="status"></div>
   <script src="../firebase/config.js"></script>
+  <script src="../js/seed-data.js"></script>
   <script src="../js/firebase.js"></script>
   <script src="../js/store.js" defer></script>
   <script src="../js/dynamic-content.js" defer></script>
@@ -1443,10 +1710,10 @@ const upcoming = C.events.filter(function (x) { return x.status === 'A realizar'
 const adminBodies = {
   dashboard: () => `
     ${aStats([
-      { label: 'Eventos ativos', value: String(upcoming.length).padStart(2,'0'), trend: '4 por realizar', icon: '📅', link: 'eventos.html' },
-      { label: 'Pedidos de oração', value: '12', trend: '3 novos hoje', icon: '🙏', link: 'pedidos-oracao.html' },
-      { label: 'Mensagens', value: '05', trend: '2 por responder', icon: '✉', link: 'contactos.html' },
-      { label: 'Peças de mídia', value: '128', trend: '+12 este mês', icon: '📷', link: 'midia.html' }
+      dyn('Eventos ativos', 'events', 'general:true', 'Todos os estados', '📅', 'eventos.html'),
+      dyn('Pedidos de oração', 'prayerRequests', '', 'Recebidos', '🙏', 'pedidos-oracao.html'),
+      dyn('Mensagens', 'contactMessages', 'status:Pendente', 'Por responder', '✉', 'contactos.html'),
+      dyn('Peças de mídia', 'media', '', 'Biblioteca', '📷', 'midia.html')
     ])}
     <div class="a-grid a-grid-2">
       <div class="a-card"><div class="a-card-head"><div><h2>Nível de realização</h2><p>Execução global e por departamento dos planos anuais</p></div></div>
@@ -1464,7 +1731,7 @@ const adminBodies = {
       <div class="a-card"><div class="a-card-head"><div><h2>Ações rápidas</h2><p>Atalhos mais utilizados</p></div></div>
         <div class="a-card-body"><div class="a-actions" style="gap:.7rem">
           <button class="a-btn a-btn-gold" data-modal-open="modal-evento">+ Novo evento</button>
-          <button class="a-btn a-btn-primary" data-toast="Aprovações abertas">Aprovar conteúdos</button>
+          <a class="a-btn a-btn-primary" href="comunicados.html">Aprovar conteúdos</a>
           <a class="a-btn a-btn-ghost" href="midia.html">Adicionar mídia</a>
           <a class="a-btn a-btn-ghost" href="utilizadores.html">Gerir equipa</a>
         </div>
@@ -1475,39 +1742,31 @@ const adminBodies = {
       </div></div>
     </div>
     <div class="a-card" style="margin-top:1.5rem"><div class="a-card-head"><div><h2>Próximos eventos</h2><p>Ações programadas nos planos da igreja</p></div><a class="a-btn a-btn-ghost a-btn-sm" href="eventos.html">Ver todos</a></div>
-      ${aTable(['Evento','Data','Ministério','Estado','Ações'], upcoming.slice(0,5).map(function (ev) {
-        return '<tr data-search-row><td><span class="strong">' + e(ev.title) + '</span><span class="sub">' + e(ev.location) + '</span></td><td>' + e(ev.date) + '</td><td>' + e(ev.ministry) + '</td><td>' + aBadge(ev.status) + '</td><td>' + aActions('Evento') + '</td></tr>';
-      }))}
+      ${aTable(['Evento','Data','Ministério','Estado','Ações'], [])}<div data-store-render-admin="eventos-proximos"></div>
     </div>${aPlanProgress()}${aContentModal('evento')}${aContentModal('evento','edit')}`,
 
   eventos: () => `
-    ${aStats([{label:'Total de eventos',value:String(C.events.length).padStart(2,'0'),trend:'Todos os estados',icon:'📅'},{label:'A realizar',value:String(upcoming.length).padStart(2,'0'),trend:'Próximos',icon:'⏳'},{label:'Em destaque',value:String(C.events.filter(x=>x.featured).length).padStart(2,'0'),trend:'Página inicial',icon:'⭐'},{label:'Realizados',value:String(C.events.filter(x=>x.status==='Realizado').length).padStart(2,'0'),trend:'Histórico',icon:'✓'}])}
-    <div class="a-card"><div class="a-card-head"><div><h2>Gestão de eventos</h2><p>Aprove as publicações e escolha os destaques da página inicial</p></div><button class="a-btn a-btn-gold" data-modal-open="modal-evento">+ Novo evento</button></div>
+    ${aStats([dyn('Total de eventos','events','','Todos os estados','📅'),dyn('A realizar','events','fase:A realizar','Próximos','⏳'),dyn('Em destaque','events','featured:true','Página inicial','⭐'),dyn('Realizados','events','fase:Realizado','Histórico','✓')])}
+    <div data-event-stats></div>
+    <div class="a-card"><div class="a-card-head"><div><h2>Gestão de eventos</h2><p>Eventos gerais e dos ministérios na mesma lista — aprove, destaque e publique</p></div><div style="display:flex;gap:.6rem;flex-wrap:wrap"><button class="a-btn a-btn-ghost" data-modal-open="modal-ministry-event">+ Evento do ministério</button><button class="a-btn a-btn-gold" data-modal-open="modal-evento">+ Novo evento</button></div></div>
       <div class="a-card-body"><div class="a-filterbar"><button class="active" data-admin-filter="all">Todos</button><button data-admin-filter="A realizar">A realizar</button><button data-admin-filter="Realizado">Realizado</button><button data-admin-filter="Cancelado">Cancelado</button><button data-admin-filter="Arquivado">Arquivado</button></div>
-      ${aTable(['Evento','Realização','Publicação','Ministério','Estado','Ações'], C.events.map(function (ev) {
-        return '<tr data-search-row data-status="' + a(ev.status) + '"><td><span class="strong">' + e(ev.title) + '</span><span class="sub">' + e(ev.location) + '</span></td><td>' + e(ev.date) + '</td><td>' + e(ev.published || '—') + '</td><td>' + e(ev.ministry) + '</td><td>' + aBadge(ev.status) + '</td><td>' + aActions('Evento') + '</td></tr>';
-      }))}</div><div data-store-render-admin="eventos"></div></div>${aContentModal('evento')}${aContentModal('evento','edit')}`,
+      <div class="table-wrap"><table class="a-table"><thead><tr><th>Evento</th><th>Realização</th><th>Publicação</th><th>Origem</th><th>Estado</th><th>Ações</th></tr></thead><tbody></tbody></table></div></div><div data-store-render-admin="eventos"></div></div>
+    ${aContentModal('evento')}${aContentModal('evento','edit')}${aMinistryEventModal()}${aMinistryEventModal('edit')}`,
 
   cultos: () => `
     <div class="a-card"><div class="a-card-head"><div><h2>Cultos e horários</h2><p>Programação regular de segunda a domingo · Fuso horário Africa/Bissau</p></div><button class="a-btn a-btn-gold" data-modal-open="modal-culto">+ Novo horário</button></div>
-      <div class="a-card-body">${aTable(['Dia','Horário','Atividade','Ministério','Estado','Ações'], C.services.map(function (s) {
-        return '<tr data-search-row><td><span class="strong">' + e(s.day) + '</span></td><td>' + e(s.time) + '</td><td>' + e(s.name) + '<span class="sub">' + e(s.description) + '</span></td><td>' + e(s.ministry) + '</td><td>' + aBadge('Ativo') + '</td><td>' + aActions('Horário') + '</td></tr>';
-      }))}</div></div>${aModal('modal-culto','Novo horário',[['Atividade','Nome do culto'],['Dia','Domingo'],['Horário','09h – 10h'],['Local','Sede da IEBA']])}`,
+      <div class="a-card-body">${aTable(['Dia','Horário','Atividade','Ministério','Estado','Ações'], [])}<div data-store-render-admin="cultos"></div></div></div>${aModal('modal-culto','Novo horário',[['Atividade','Nome do culto'],['Dia','Domingo'],['Horário','09h – 10h'],['Local','Sede da IEBA']], 'cultos')}`,
 
   ministerios: () => `
     <div class="a-card"><div class="a-card-head"><div><h2>Ministérios</h2><p>Cada ministério mantém conteúdos independentes e submete alterações para aprovação</p></div><button class="a-btn a-btn-gold" data-modal-open="modal-ministerio">+ Novo ministério</button></div>
-      <div class="a-card-body">${aTable(['Ministério','Identidade','Atividades','Responsável','Estado','Ações'], C.ministries.map(function (m) {
-        return '<tr data-search-row><td><span class="a-avatar-sm">' + e(m.short.charAt(0)) + '</span><span class="strong">' + e(m.name) + '</span></td><td>' + e(m.tagline) + '</td><td>' + m.activities.length + '</td><td>A definir</td><td>' + aBadge('Ativo') + '</td><td>' + aActions('Ministério') + '</td></tr>';
-      }))}</div></div>${aModal('modal-ministerio','Novo ministério',[['Nome','Nome do ministério'],['Identidade','Frase curta'],['Email','contacto@ieba.gw']])}`,
+      <div class="a-card-body">${aTable(['Ministério','Identidade','Atividades','Responsável','Estado','Ações'], [])}<div data-store-render-admin="ministerios"></div></div></div>${aModal('modal-ministerio','Novo ministério',[['Nome','Nome do ministério'],['Identidade','Frase curta'],['Email','contacto@ieba.gw']], 'ministerios')}`,
 
   atividades: () => `
     <div class="a-card"><div class="a-card-head"><div><h2>Atividades semanais</h2><p>Encontros regulares de segunda a domingo — distintos dos eventos programados</p></div><button class="a-btn a-btn-gold" data-modal-open="modal-atividade">+ Nova atividade</button></div>
-      <div class="a-card-body">${aTable(['Dia','Atividade','Horário','Ministério','Estado','Ações'], C.services.map(function (s) {
-        return '<tr data-search-row><td><span class="strong">' + e(s.day) + '</span></td><td>' + e(s.name) + '</td><td>' + e(s.time) + '</td><td>' + e(s.ministry) + '</td><td>' + aBadge('Ativo') + '</td><td>' + aActions('Atividade') + '</td></tr>';
-      }))}</div><div data-store-render-admin="atividades"></div></div>${aContentModal('atividade')}${aContentModal('atividade','edit')}`,
+      <div class="a-card-body">${aTable(['Dia','Atividade','Horário','Ministério','Estado','Ações'], [])}</div><div data-store-render-admin="atividades"></div></div>${aContentModal('atividade')}${aContentModal('atividade','edit')}`,
 
   midia: () => `
-    ${aStats([{label:'Fotografias',value:'128',trend:'+12 este mês',icon:'📷'},{label:'Álbuns',value:'14',trend:'Por evento',icon:'🗂️'},{label:'Vídeos',value:'23',trend:'YouTube',icon:'▶'},{label:'Armazenamento',value:'62%',trend:'Quota do Cloudinary',icon:'☁️'}])}
+    ${aStats([dyn('Fotografias','media','type:image','Biblioteca','📷'),dyn('Álbuns','media','','Por evento','🗂️'),dyn('Vídeos','media','type:video','Biblioteca','▶'),dyn('Visíveis','media','visible:true','No site','☁️')])}
     <div class="a-card"><div class="a-card-head"><div><h2>Biblioteca de mídia</h2><p>Fotografias e vídeos organizados por álbum — edite, oculte ou remova cada item</p></div><button class="a-btn a-btn-gold" data-modal-open="modal-midia">+ Adicionar mídia</button></div>
       <div class="a-card-body"><div class="grid grid-4">${['Culto dominical','Juventude','Sal da Terra','Missões','Louvor','Crianças','Senhoras','Comunidade'].map(function (t, i) {
         return '<article class="card"><div class="thumb ' + ['','thumb-blue','thumb-gold','thumb-teal','thumb-plum'][i%5] + '"><span class="thumb-label" style="font-size:1rem">' + e(t) + '</span></div><div class="card-body" style="padding:1rem"><span class="strong">' + e(t) + '</span><span class="sub" style="display:block;color:var(--a-muted);font-size:.74rem">' + (i+3) + ' ficheiros</span></div></article>';
@@ -1517,110 +1776,82 @@ const adminBodies = {
 
   projetos: () => `
     <div class="a-card"><div class="a-card-head"><div><h2>Projetos sociais</h2><p>Acompanhe objetivos, beneficiários e necessidades de apoio</p></div><button class="a-btn a-btn-gold" data-modal-open="modal-projeto">+ Novo projeto</button></div>
-      <div class="a-card-body">${aTable(['Projeto','Beneficiários',' Estado','Progresso','Ações'], C.projects.map(function (p) {
-        var pct = p.status === 'Em curso' ? 62 : 18;
-        return '<tr data-search-row><td><span class="strong">' + e(p.name) + '</span><span class="sub">' + e(p.needs) + '</span></td><td>' + e(p.beneficiaries) + '</td><td>' + aBadge(p.status) + '</td><td><div class="a-progress" style="max-width:120px"><span style="width:' + pct + '%"></span></div><span class="sub">' + pct + '%</span></td><td>' + aActions('Projeto') + '</td></tr>';
-      }))}</div></div>${aModal('modal-projeto','Novo projeto',[['Nome','Nome do projeto'],['Beneficiários','Quem beneficia'],['Objetivo','O que se pretende']])}`,
+      <div class="a-card-body">${aTable(['Projeto','Beneficiários',' Estado','Progresso','Ações'], [])}<div data-store-render-admin="projetos"></div></div></div>${aModal('modal-projeto','Novo projeto',[['Nome','name','text','Nome do projeto'],['Beneficiários','beneficiaries','text','Quem beneficia'],['Objetivo','objective','text','O que se pretende'],['Progresso (%)','progress','number','0']], 'projetos')}`,
+
+  subscritores: () => `
+    <div class="a-card"><div class="a-card-head"><div><h2>Subscritores</h2><p>Quem recebe novidades e lembretes — geridos em Notificações</p></div><a class="a-btn a-btn-ghost a-btn-sm" href="notificacoes.html">Voltar a notificações</a></div>
+      <div class="a-card-body"><div data-store-render-admin="subscritores"></div></div></div>`,
 
   notificacoes: () => `
-    ${aStats([{label:'Subscritores',value:'—',trend:'Cadastros ativos',icon:'👥'},{label:'Notificações enviadas',value:'—',trend:'Registo no sistema',icon:'🔔'},{label:'Preferência email',value:'—',trend:'Canal principal',icon:'✉'},{label:'Lembretes',value:'—',trend:'Atividades',icon:'⏰'}])}
-    <div class="a-grid a-grid-2">
-      <div class="a-card"><div class="a-card-head"><div><h2>Enviar notificação</h2><p>Novidades, eventos ou lembretes para os subscritores</p></div></div>
-        <div class="a-card-body">
-          <form data-admin-form data-store-key="notificacoes"><div class="a-field"><label>Título</label><input name="title" placeholder="Título da notificação" required></div>
-            <div class="a-field"><label>Mensagem</label><textarea name="message" placeholder="Conteúdo da mensagem" required></textarea></div>
-            <div class="a-field"><label>Tema</label><select name="topic"><option value="novidades">Novidades</option><option value="eventos">Eventos</option><option value="lembretes">Lembretes</option></select></div>
-            <button class="a-btn a-btn-gold" type="submit">Registar e enviar</button></form>
-        </div></div>
-      <div class="a-card"><div class="a-card-head"><div><h2>Subscritores</h2><p>Quem recebe novidades e lembretes</p></div></div>
-        <div class="a-card-body"><div data-store-render-admin="subscritores"></div></div></div>
-    </div>`,
+    ${aStats([dyn('Subscritores','subscribers','','Cadastros ativos','👥'),dyn('Notificações registadas','notifications','','Registo no sistema','🔔'),dyn('Preferência email','subscribers','channel:email','Canal principal','✉'),dyn('Lembretes','notifications','topic:lembretes','Atividades','⏰')])}
+    <div class="note note-info" style="margin-bottom:1.25rem"><strong data-subscriber-count>0</strong> subscritores ativos · <a href="subscritores.html">Abrir lista de subscritores →</a></div>
+    <div class="a-card"><div class="a-card-head"><div><h2>Registar notificação</h2><p>O envio efetivo depende da integração FCM/Web Push</p></div></div>
+      <div class="a-card-body">
+        <form data-admin-form data-store-key="notificacoes"><div class="a-field"><label>Título</label><input name="title" placeholder="Título da notificação" required></div>
+          <div class="a-field"><label>Mensagem</label><textarea name="message" placeholder="Conteúdo da mensagem" required></textarea></div>
+          <div class="a-field"><label>Tema</label><select name="topic"><option value="novidades">Novidades</option><option value="eventos">Eventos</option><option value="lembretes">Lembretes</option></select></div>
+          <button class="a-btn a-btn-gold" type="submit">Registar notificação</button></form>
+      </div></div>
+    <div class="a-card" style="margin-top:1.5rem"><div class="a-card-head"><div><h2>Notificações registadas</h2><p>Histórico de alertas preparados para envio</p></div></div>
+      <div class="a-card-body">${aTable(['Título','Tema','Mensagem','Estado','Ações'], [])}<div data-store-render-admin="notificacoes"></div></div></div>`,
 
   comunicados: () => `
-    ${aStats([{label:'Comunicados publicados',value:String(C.news.length).padStart(2,'0'),trend:'No site',icon:'📢'},{label:'Em destaque',value:String(C.news.filter(function(n){return n.active;}).length).padStart(2,'0'),trend:'Carrossel da inicial',icon:'⭐'},{label:'Publicados no mês',value:'04',trend:'Atualizado',icon:'📰'},{label:'Aprovações',value:'02',trend:'Pendentes',icon:'⏳'}])}
+    ${aStats([dyn('Comunicados publicados','announcements','','No site','📢'),dyn('Em destaque','announcements','featured:true','Carrossel da inicial','⭐'),dyn('Publicados no mês','announcements','status:published','Atualizado','📰'),dyn('Aprovações','announcements','status:draft','Pendentes','⏳'),])}
     <div class="a-card"><div class="a-card-head"><div><h2>Comunicados e notícias</h2><p>Publique comunicados e escolha os que devem aparecer em destaque na página inicial</p></div><button class="a-btn a-btn-gold" data-modal-open="modal-comunicado">+ Novo comunicado</button></div>
       <div class="a-card-body">
-      ${aTable(['Título','Origem','Data','Destaque','Estado','Ações'], C.news.map(function (n) {
-        return '<tr data-search-row><td><span class="strong">' + e(n.title) + '</span><span class="sub">' + e(n.text.slice(0, 70)) + '...</span></td><td>' + e(n.source) + '</td><td>' + e(n.date) + '</td><td>' + (n.active ? aBadge('Publicado') : aBadge('Rascunho')) + '</td><td>' + aBadge(n.active ? 'Publicado' : 'Pendente') + '</td><td>' + aActions('Comunicado') + '</td></tr>';
-      }))}
-      <div data-store-render-admin-comunicados></div>
-      </div></div>${aContentModal('comunicado')}${aContentModal('comunicado','edit')}`,
+      ${aTable(['Título','Origem','Data','Destaque','Estado','Ações'], [])}
+      <div data-store-render-admin="comunicados"></div>
+      </div></div>
+    <div class="a-card" style="margin-top:1.5rem"><div class="a-card-head"><div><h2>Atualizações dos campos missionários</h2><p>Publicações com página de detalhes em cada campo</p></div><button class="a-btn a-btn-gold" data-modal-open="modal-field-update">+ Nova atualização</button></div>
+      <div class="a-card-body">${aTable(['Publicação','Campo','Data','Resumo','Estado','Ações'], [])}<div data-store-render-admin="fieldUpdates"></div></div></div>
+    ${aContentModal('comunicado')}${aContentModal('comunicado','edit')}${aFieldUpdateModal()}${aFieldUpdateModal('edit')}`,
 
   pedidos: () => `
-    ${aStats([{label:'Pedidos recebidos',value:'12',trend:'Hoje',icon:'🙏'},{label:'Em acompanhamento',value:'05',trend:'Ministério de Oração',icon:'⏳'},{label:'Concluídos',value:'38',trend:'Este mês',icon:'✓'},{label:'Confidenciais',value:'09',trend:'Acesso restrito',icon:'🔒'}])}
+    ${aStats([dyn('Pedidos recebidos','prayerRequests','status:Recebido','Aguardando','🙏'),dyn('Em acompanhamento','prayerRequests','status:Em acompanhamento','Ministério de Oração','⏳'),dyn('Concluídos','prayerRequests','status:Concluído','Este mês','✓'),dynL('Pedidos no ano','prayerRequests','year:now','Relatório anual','📊','relatorio-pedidos.html')])}
     <div class="a-card"><div class="a-card-head"><div><h2>Pedidos de oração</h2><p>Acesso restrito ao administrador geral e ao Ministério de Oração</p></div></div>
       <div class="a-card-body"><div class="a-filterbar"><button class="active" data-admin-filter="all">Todos</button><button data-admin-filter="Recebido">Recebido</button><button data-admin-filter="Em acompanhamento">Em acompanhamento</button><button data-admin-filter="Concluído">Concluído</button></div>
-      ${aTable(['Ref.','Nome','Pedido','Estado','Privacidade','Ações'], [
-        ['PR-1042','Ana C.','Oração pela família','Recebido','Confidencial'],
-        ['PR-1041','—','Oração pelo trabalho','Em acompanhamento','Anónimo'],
-        ['PR-1040','João M.','Saúde','Concluído','Identificado'],
-        ['PR-1039','—','Culto de domingo','Recebido','Anónimo'],
-        ['PR-1038','Maria S.','Estudos','Em acompanhamento','Confidencial']
-      ].map(function (r) {
-        return '<tr data-search-row data-status="' + a(r[3]) + '"><td><span class="strong">' + e(r[0]) + '</span></td><td>' + e(r[1]) + '</td><td>' + e(r[2]) + '</td><td>' + aBadge(r[3]) + '</td><td>' + aBadge(r[4] === 'Confidencial' ? 'Pendente' : r[4]) + '</td><td><span class="a-badge gray">Exemplo</span></td></tr>';
-      }))}</div><div data-store-render-admin="pedidos"></div></div>${aPrayerModal()}`,
+      ${aTable(['Ref.','Nome','Pedido','Estado','Privacidade','Ações'], [])}</div><div data-store-render-admin="pedidos"></div></div>${aPrayerModal()}`,
+
+  relatorioPedidos: () => `
+    <div class="a-card"><div class="a-card-head"><div><h2>Relatório anual de pedidos</h2><p>Resumo de pedidos recebidos, em acompanhamento e concluídos por ano</p></div></div>
+      <div class="a-card-body">
+        <div class="a-field"><label>Ano</label><select data-prayer-year></select></div>
+        <div data-prayer-report style="margin-top:1.25rem"></div>
+      </div></div>`,
 
   contactos: () => `
     <div class="a-card"><div class="a-card-head"><div><h2>Mensagens recebidas</h2><p>Formulário de contacto do site institucional</p></div></div>
-      <div class="a-card-body">${aTable(['Remetente','Assunto','Mensagem','Data','Estado','Ações'], [
-        ['Joaquim Correia','Agropecuária','Informações sobre as aulas','Hoje','Pendente'],
-        ['Visitante','Culto','Horário do culto de domingo','Ontem','Respondido'],
-        ['Ana Costa','Missões','Apoio aos campos','12/11','Pendente'],
-        ['Carlos M.','Pedido de contacto','Pedido de visita','10/11','Respondido']
-      ].map(function (r) {
-        return '<tr data-search-row data-status="' + a(r[4]) + '"><td><span class="a-avatar-sm">' + e(r[0].charAt(0)) + '</span><span class="strong">' + e(r[0]) + '</span></td><td>' + e(r[1]) + '</td><td>' + e(r[2]) + '</td><td>' + e(r[3]) + '</td><td>' + aBadge(r[4]) + '</td><td><button class="a-btn a-btn-ghost a-btn-sm" data-toast="Mensagem aberta">Responder</button></td></tr>';
-      }))}</div></div>`,
+      <div class="a-card-body">${aTable(['Remetente','Assunto','Mensagem','Data','Estado','Ações'], [])}<div data-store-render-admin="contactos"></div></div></div>${aMessageModal()}`,
 
   doacoes: () => `
-    ${aStats([{label:'Contribuições no mês',value:'48',trend:'+8 vs. mês anterior',icon:'💛'},{label:'Total arrecadado',value:'1,2M',trend:'FCFA',icon:'💰'},{label:'Projetos apoiados',value:'03',trend:'Em curso',icon:'🤝'},{label:'Doações online',value:'12',trend:'Webhook confirmado',icon:'🌐'}])}
+    ${aStats([dyn('Contribuições','donations','','Registos no sistema','💛'),dyn('Confirmadas','donations','status:Confirmado','Validadas','💰'),dyn('Projetos apoiados','donations','purpose:Missões','Em curso','🤝'),dyn('Doações online','donations','channel:Online','Canal web','🌐')])}
     <div class="a-card"><div class="a-card-head"><div><h2>Registo de contribuições</h2><p>Modalidades tradicional e online — confirmação autenticada pelo prestador</p></div></div>
-      <div class="a-card-body">${aTable(['Referência','Nome','Modalidade','Finalidade','Valor','Estado'], [
-        ['D-2026-018','Anónimo','Online','Missões','20 000 FCFA','Confirmado'],
-        ['D-2026-017','Família S.','Tradicional','Sustentação','50 000 FCFA','Confirmado'],
-        ['D-2026-016','Anónimo','Online','Projetos sociais','10 000 FCFA','Pendente'],
-        ['D-2026-015','Grupo Jovem','Tradicional','Louvor','35 000 FCFA','Confirmado']
-      ].map(function (r) {
-        return '<tr data-search-row><td><span class="strong">' + e(r[0]) + '</span></td><td>' + e(r[1]) + '</td><td>' + e(r[2]) + '</td><td>' + e(r[3]) + '</td><td>' + e(r[4]) + '</td><td>' + aBadge(r[5] === 'Confirmado' ? 'Publicado' : 'Pendente') + '</td></tr>';
-      }))}</div></div>`,
+      <div class="a-card-body">${aTable(['Referência','Nome','Modalidade','Finalidade','Valor','Estado','Ações'], [])}<div data-store-render-admin="doacoes"></div></div></div>`,
 
   utilizadores: () => `
     <div class="a-card"><div class="a-card-head"><div><h2>Utilizadores e permissões</h2><p>Perfis: administrador geral e responsável de ministério</p></div><button class="a-btn a-btn-gold" data-modal-open="modal-user">+ Convidar utilizador</button></div>
-      <div class="a-card-body">${aTable(['Nome','Email','Perfil','Âmbito','Estado','Ações'], [
-        ['Administrador Geral','admin@ieba.gw','Administrador geral','Todo o site','Ativo'],
-        ['Responsável Juventude',S.emailYouth,'Responsável de ministério','Juventude','Ativo'],
-        ['Responsável Sal da Terra',S.emailSal,'Responsável de ministério','Sal da Terra','Ativo'],
-        ['Responsável Missões','missoes@ieba.gw','Responsável de ministério','Missões','Pendente']
-      ].map(function (r) {
-        return '<tr data-search-row><td><span class="a-avatar-sm">' + e(r[0].charAt(0)) + '</span><span class="strong">' + e(r[0]) + '</span></td><td>' + e(r[1]) + '</td><td>' + e(r[2]) + '</td><td>' + e(r[3]) + '</td><td>' + aBadge(r[4]) + '</td><td>' + aActions('Utilizador') + '</td></tr>';
-      }))}</div><div data-store-render-admin="utilizadores"></div></div>${aUserModal()}${aUserModal('edit')}`,
+      <div class="a-card-body">${aTable(['Nome','Email','Perfil','Âmbito','Estado','Ações'], [])}</div><div data-store-render-admin="utilizadores"></div></div>${aUserModal()}${aUserModal('edit')}`,
 
   auditoria: () => `
     <div class="a-card"><div class="a-card-head"><div><h2>Registo de auditoria</h2><p>Ações administrativas relevantes, sem conteúdos sensíveis</p></div></div>
-      <div class="a-card-body">${aTable(['Data','Utilizador','Ação','Recurso','Resultado'], [
-        ['24/11 09:42','Admin Geral','Aprovou evento','Culto Especial de Evangelização','Sucesso'],
-        ['24/11 08:15','Admin Geral','Removeu destaque','Notícia antiga','Sucesso'],
-        ['23/11 17:30','Resp. Juventude','Submeteu atividade','Encontro de juventude','Pendente'],
-        ['23/11 14:02','Admin Geral','Alterou permissões','Utilizador #18','Sucesso'],
-        ['22/11 11:20','Admin Geral','Publicou página','Plano Geral da IEBA','Sucesso']
-      ].map(function (r) {
-        return '<tr data-search-row><td>' + e(r[0]) + '</td><td>' + e(r[1]) + '</td><td>' + e(r[2]) + '</td><td>' + e(r[3]) + '</td><td>' + aBadge(r[4] === 'Sucesso' ? 'Publicado' : 'Pendente') + '</td></tr>';
-      }))}</div></div>`,
+      <div class="a-card-body">${aTable(['Data','Utilizador','Ação','Recurso','Resultado'], [])}<div data-store-render-admin="auditoria"></div></div></div>`,
 
   configuracoes: () => `
     <div class="a-grid a-grid-2">
       <div class="a-card"><div class="a-card-head"><h2>Identidade institucional</h2></div><div class="a-card-body">
-        <div class="a-field"><label>Nome da igreja</label><input value="${a(S.name)}"></div>
-        <div class="a-field"><label>Morada</label><input value="${a(S.address)}, ${a(S.city)}"></div>
-        <div class="a-field"><label>Telefone</label><input value="${a(S.phone)}"></div>
-        <div class="a-field"><label>Fuso horário</label><input value="${a(S.timezone)}"></div>
-        <button class="a-btn a-btn-gold" data-toast="Configurações guardadas">Guardar alterações</button>
+        <form data-admin-form data-store-key="configuracoes" data-store-mode="edit">
+        <div class="a-field"><label>Nome da igreja</label><input name="name" value="${a(S.name)}"></div>
+        <div class="a-field"><label>Morada</label><input name="address" value="${a(S.address)}, ${a(S.city)}"></div>
+        <div class="a-field"><label>Telefone</label><input name="phone" value="${a(S.phone)}"></div>
+        <div class="a-field"><label>Fuso horário</label><input name="timezone" value="${a(S.timezone)}"></div>
+        <button class="a-btn a-btn-gold" type="submit">Guardar alterações</button></form>
       </div></div>
       <div class="a-card"><div class="a-card-head"><h2>Segurança e integrações</h2></div><div class="a-card-body">
-        <div class="a-field"><label>Autenticação em dois passos</label><input value="Obrigatória para administradores" readonly></div>
-        <div class="a-field"><label>App Check</label><input value="Ativo" readonly></div>
-        <div class="a-field"><label>Cloudinary</label><input value="Configurado" readonly></div>
+        <div class="a-field"><label>Autenticação em dois passos</label><input value="Por configurar" readonly></div>
+        <div class="a-field"><label>App Check</label><input value="Por configurar" readonly></div>
+        <div class="a-field"><label>Cloudinary</label><input value="Por configurar" readonly></div>
         <div class="a-field"><label>Prestador de pagamentos</label><input value="Por configurar" readonly></div>
-        <button class="a-btn a-btn-primary" data-toast="Estado das integrações verificado">Verificar estado</button>
+        <button class="a-btn a-btn-primary" type="button" disabled title="Verificação disponível quando as integrações estiverem configuradas">Verificar estado</button>
       </div></div>
     </div>`
 };
@@ -1633,9 +1864,11 @@ const adminMeta = {
   atividades: ['Atividades','Encontros regulares da igreja'],
   midia: ['Mídia','Fotografias, álbuns e vídeos'],
   projetos: ['Projetos sociais','Projetos e necessidades de apoio'],
-  notificacoes: ['Notificações','Subscritores e envio de alertas'],
+  notificacoes: ['Notificações','Registo e envio de alertas'],
+  subscritores: ['Subscritores','Lista de quem recebe novidades e lembretes'],
   comunicados: ['Comunicados','Publicações e destaques do site'],
   pedidos: ['Pedidos de oração','Área confidencial do Ministério de Oração'],
+  relatorioPedidos: ['Relatório anual','Pedidos recebidos, acompanhados e concluídos por ano'],
   contactos: ['Mensagens','Contactos recebidos através do site'],
   doacoes: ['Doações','Contribuições e confirmações'],
   utilizadores: ['Utilizadores','Perfis, permissões e acessos'],
@@ -1643,7 +1876,7 @@ const adminMeta = {
   configuracoes: ['Configurações','Identidade, segurança e integrações']
 };
 
-const adminFileNames = { projetos: 'projetos-sociais', pedidos: 'pedidos-oracao' };
+const adminFileNames = { projetos: 'projetos-sociais', pedidos: 'pedidos-oracao', relatorioPedidos: 'relatorio-pedidos' };
 Object.keys(adminBodies).forEach(function (key) {
   write('admin/' + (adminFileNames[key] || key) + '.html', adminPage(key, adminMeta[key][0], adminMeta[key][1], adminBodies[key]()));
 });

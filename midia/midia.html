@@ -9,7 +9,7 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="Mídia | IEBA">
   <meta property="og:description" content="Site institucional da Igreja Evangélica de Bairro D'Ajuda (IEBA), situada no Bairro de Ajuda, em Bissau, Guiné-Bissau.">
-  <meta property="og:image" content="assets/logo/logo.jpg">
+  <meta property="og:image" content="../assets/logo/logo.jpg">
   <link rel="icon" href="../assets/logo/logo.jpg">
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/components.css">
@@ -31,9 +31,10 @@
       <div class="header-nav">
   <nav aria-label="Navegação principal">
     <ul class="main-nav" id="main-nav">
-      <a href="../index.html">Início</a>
-      <a href="../institucional/sobre.html">Sobre</a>
-      <a href="../eventos/eventos.html">Eventos</a>
+      <li><a href="../index.html">Início</a></li>
+      <li><a href="../institucional/sobre.html">Sobre</a></li>
+      <li><a href="../eventos/eventos.html">Eventos</a></li>
+      <li><a href="../comunicacao/noticias.html">Notícias</a></li>
       <li class="has-dropdown">
         <a href="../planeamento/plano-geral.html">Plano Geral</a> <span class="caret" aria-hidden="true">▾</span>
         <ul class="dropdown-menu">
@@ -41,7 +42,6 @@
           <li><a href="../planeamento/plano-geral.html">Plano geral da igreja</a></li>
           <li><a href="../planeamento/plano-departamentos.html">Planos dos departamentos</a></li>
           <li><a href="../planeamento/plano-direcao.html">Plano da direção</a></li>
-          <li><a href="../eventos/liturgia.html">Liturgia dos cultos</a></li>
         </ul>
       </li>
       <li class="has-dropdown">
@@ -52,8 +52,8 @@
         <a href="../campos/campos-missionarios.html">Campos Missionários</a> <span class="caret" aria-hidden="true">▾</span>
         <ul class="dropdown-menu"><li class="dd-title">Igrejas filiais e campos</li><a href="../campos/campo-tchangue.html">Tchangue</a><a href="../campos/campo-sahara.html">Sahara</a><a href="../campos/campo-rucuto.html">Rucuto</a><a href="../campos/campo-ilhas.html">Ilhas</a></ul>
       </li>
-      <a href="../projetos/projetos-sociais.html">Projetos</a>
-      <a href="midia.html" class="active" aria-current="page">Mídia</a>
+      <li><a href="../projetos/projetos-sociais.html">Projetos</a></li>
+      <li><a href="midia.html" class="active" aria-current="page">Mídia</a></li>
     </ul>
   </nav></div>
     </div>
@@ -110,7 +110,6 @@
           <li><a href="../comunicacao/pedidos-oracao.html">Pedidos de oração</a></li><li><a href="../financeiro/doacoes.html">Doações</a></li><li><a href="../comunicacao/contactos.html">Contactos</a></li>
           <li><a href="../planeamento/plano-geral.html">Plano geral</a></li>
           <li><a href="../planeamento/plano-departamentos.html">Planos dos departamentos</a></li><li><a href="../planeamento/plano-direcao.html">Plano da direção</a></li>
-          <li><a href="../eventos/liturgia.html">Liturgia dos cultos</a></li>
           <li><a href="../projetos/projetos-sociais.html">Projetos sociais</a></li>
           <li><a href="midia.html">Mídia</a></li><li><a href="../campos/campos-missionarios.html">Campos missionários</a></li>
         </ul></div>
@@ -141,10 +140,12 @@
     <button class="lightbox-close" id="lightbox-close" type="button" aria-label="Fechar">×</button>
     <div class="lightbox-inner"><div class="lightbox-visual" id="lightbox-visual"></div><h3 id="lightbox-title" style="color:#fff;margin-top:1rem"></h3></div>
   </div>
+  <script src="../js/seed-data.js"></script>
   <script src="../firebase/config.js"></script>
   <script src="../js/firebase.js"></script>
   <script src="../js/store.js" defer></script>
   <script src="../js/dynamic-content.js" defer></script>
   <script src="../js/app.js" defer></script>
+  
 </body>
 </html>

@@ -62,7 +62,7 @@ check('header sem atividades/pedidos-oracao/doacoes/contactos', !/atividades\.ht
 
 console.log('\n=== 5. Admin ===');
 const admin = walk(path.join(ROOT, 'admin'), '.html', []);
-check('16 paginas admin', admin.length === 16, String(admin.length));
+check('18 paginas admin', admin.length === 18, String(admin.length));
 check('pagina notificacoes existe', fs.existsSync(path.join(ROOT, 'admin', 'notificacoes.html')));
 check('formulario subscricao publico', fs.existsSync(path.join(ROOT, 'comunicacao', 'notificacoes.html')));
 check('todas noindex', admin.every(function (f) { return fs.readFileSync(f, 'utf8').includes('noindex, nofollow'); }));

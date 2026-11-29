@@ -14,11 +14,13 @@ const CHROME_CANDIDATES = [
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 ].filter(Boolean);
 
+// O generate.js coloca estas páginas em subpastas (routeFor).
+// Procuramos primeiro na subpasta correta e só depois na raiz (compatibilidade).
 const PAGES = [
-  ['plano-geral.html', 'plano-geral.pdf'],
-  ['plano-departamentos.html', 'plano-departamentos.pdf'],
-  ['plano-direcao.html', 'plano-direcao.pdf'],
-  ['liturgia.html', 'liturgia.pdf']
+  ['planeamento/plano-geral.html', 'plano-geral.pdf'],
+  ['planeamento/plano-departamentos.html', 'plano-departamentos.pdf'],
+  ['planeamento/plano-direcao.html', 'plano-direcao.pdf'],
+  ['eventos/liturgia.html', 'liturgia.pdf']
 ];
 
 const chrome = CHROME_CANDIDATES.find(function (p) { return fs.existsSync(p); });
@@ -31,7 +33,12 @@ fs.mkdirSync(OUT, { recursive: true });
 const profile = path.join(require('os').tmpdir(), 'ieba-headless-pdf');
 
 PAGES.forEach(function (entry) {
-  const source = path.join(ROOT, entry[0]);
+  // Tentar subpasta gerada; se não existir, usar raiz (build antigo)
+  let source = path.join(ROOT, entry[0]);
+  if (!fs.existsSync(source)) {
+    const fallback = path.join(ROOT, path.basename(entry[0]));
+    if (fs.existsSync(fallback)) { source = fallback; }
+  }
   const target = path.join(OUT, entry[1]);
   const uri = 'file:///' + source.replace(/\\/g, '/').replace(/ /g, '%20');
   const args = [

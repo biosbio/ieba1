@@ -200,6 +200,40 @@
     });
   });
 
+  document.querySelectorAll('form[data-contact-form]').forEach(function (form) {
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!form.checkValidity()) { form.reportValidity(); return; }
+      var data = new FormData(form);
+      var payload = {
+        name: data.get('nome') || 'Visitante',
+        contact: data.get('contacto') || '',
+        subject: data.get('assunto') || '',
+        message: data.get('mensagem') || '',
+        consent: data.get('consentimento') === 'on',
+        status: 'Pendente',
+        createdAt: new Date().toISOString()
+      };
+      var msg = form.querySelector('.form-msg');
+      function done(ok) {
+        if (!msg) { return; }
+        msg.className = 'form-msg ' + (ok ? 'ok' : 'err');
+        msg.textContent = ok ? 'Mensagem enviada. A administração da IEBA vai respondê-la.' : 'Não foi possível enviar a mensagem.';
+      }
+      var fb = window.IEBAFirebase;
+      if (window.IEBA_FIREBASE_CONFIG && !(fb && fb.enabled)) {
+        var handled = false;
+        function send() { if (handled) { return; } handled = true; if (document.contains(form)) { form.requestSubmit(); } }
+        window.addEventListener('ieba:firebase-ready', send, { once: true });
+        window.setTimeout(send, 5000);
+        return;
+      }
+      if (fb && fb.enabled && fb.data) {
+        fb.data.add('contactMessages', payload).then(function () { done(true); form.reset(); }).catch(function () { done(false); });
+      } else { done(false); }
+    });
+  });
+
   document.querySelectorAll('form[data-prayer-form]').forEach(function (form) {
     form.addEventListener('submit', function (e) {
       e.preventDefault();

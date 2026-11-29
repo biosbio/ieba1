@@ -9,7 +9,7 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="Rucuto — Campos Missionários | IEBA">
   <meta property="og:description" content="Campo missionário da IEBA em Rucuto. O trabalho missionário foca-se no anúncio do evangelho, no discipulado e na formação de líderes locais, adaptados à realidade da comunidade.">
-  <meta property="og:image" content="assets/logo/logo.jpg">
+  <meta property="og:image" content="../assets/logo/logo.jpg">
   <link rel="icon" href="../assets/logo/logo.jpg">
   <link rel="stylesheet" href="../css/style.css">
   <link rel="stylesheet" href="../css/components.css">
@@ -31,9 +31,10 @@
       <div class="header-nav">
   <nav aria-label="Navegação principal">
     <ul class="main-nav" id="main-nav">
-      <a href="../index.html">Início</a>
-      <a href="../institucional/sobre.html">Sobre</a>
-      <a href="../eventos/eventos.html">Eventos</a>
+      <li><a href="../index.html">Início</a></li>
+      <li><a href="../institucional/sobre.html">Sobre</a></li>
+      <li><a href="../eventos/eventos.html">Eventos</a></li>
+      <li><a href="../comunicacao/noticias.html">Notícias</a></li>
       <li class="has-dropdown">
         <a href="../planeamento/plano-geral.html">Plano Geral</a> <span class="caret" aria-hidden="true">▾</span>
         <ul class="dropdown-menu">
@@ -41,7 +42,6 @@
           <li><a href="../planeamento/plano-geral.html">Plano geral da igreja</a></li>
           <li><a href="../planeamento/plano-departamentos.html">Planos dos departamentos</a></li>
           <li><a href="../planeamento/plano-direcao.html">Plano da direção</a></li>
-          <li><a href="../eventos/liturgia.html">Liturgia dos cultos</a></li>
         </ul>
       </li>
       <li class="has-dropdown">
@@ -52,8 +52,8 @@
         <a href="campos-missionarios.html">Campos Missionários</a> <span class="caret" aria-hidden="true">▾</span>
         <ul class="dropdown-menu"><li class="dd-title">Igrejas filiais e campos</li><a href="campo-tchangue.html">Tchangue</a><a href="campo-sahara.html">Sahara</a><a href="campo-rucuto.html" class="active" aria-current="page">Rucuto</a><a href="campo-ilhas.html">Ilhas</a></ul>
       </li>
-      <a href="../projetos/projetos-sociais.html">Projetos</a>
-      <a href="../midia/midia.html">Mídia</a>
+      <li><a href="../projetos/projetos-sociais.html">Projetos</a></li>
+      <li><a href="../midia/midia.html">Mídia</a></li>
     </ul>
   </nav></div>
     </div>
@@ -80,7 +80,7 @@
       </div>
     </div></section>
     <section class="section section-alt"><div class="wrap"><h2>Atualizações do campo</h2>
-      <ul class="agenda"><li><span class="ag-day">Rucuto</span><span class="ag-name">Visita missionária e encontro com a comunidade<small>Publicação da IEBA</small></span><span class="ag-time">→</span></li><li><span class="ag-day">Rucuto</span><span class="ag-name">Culto especial e evangelização<small>Publicação da IEBA</small></span><span class="ag-time">→</span></li><li><span class="ag-day">Rucuto</span><span class="ag-name">Relatório de atividades<small>Publicação da IEBA</small></span><span class="ag-time">→</span></li></ul>
+      <ul class="agenda" data-store-field-updates="rucuto"></ul>
     </div></section>
     <section class="section"><div class="wrap"><h2>Galeria</h2>
       <div class="mosaic"><div class="gallery-item " data-gallery-item data-title="Culto no campo"><span>Culto no campo</span></div><div class="gallery-item thumb-blue" data-gallery-item data-title="Encontro de jovens"><span>Encontro de jovens</span></div><div class="gallery-item thumb-gold" data-gallery-item data-title="Evangelização"><span>Evangelização</span></div><div class="gallery-item thumb-plum" data-gallery-item data-title="Comunidade local"><span>Comunidade local</span></div><div class="gallery-item thumb-teal" data-gallery-item data-title="Visita missionária"><span>Visita missionária</span></div><div class="gallery-item thumb-blue" data-gallery-item data-title="Formação"><span>Formação</span></div><div class="gallery-item " data-gallery-item data-title="Louvor"><span>Louvor</span></div><div class="gallery-item thumb-teal" data-gallery-item data-title="Crianças"><span>Crianças</span></div></div>
@@ -113,7 +113,6 @@
           <li><a href="../comunicacao/pedidos-oracao.html">Pedidos de oração</a></li><li><a href="../financeiro/doacoes.html">Doações</a></li><li><a href="../comunicacao/contactos.html">Contactos</a></li>
           <li><a href="../planeamento/plano-geral.html">Plano geral</a></li>
           <li><a href="../planeamento/plano-departamentos.html">Planos dos departamentos</a></li><li><a href="../planeamento/plano-direcao.html">Plano da direção</a></li>
-          <li><a href="../eventos/liturgia.html">Liturgia dos cultos</a></li>
           <li><a href="../projetos/projetos-sociais.html">Projetos sociais</a></li>
           <li><a href="../midia/midia.html">Mídia</a></li><li><a href="campos-missionarios.html">Campos missionários</a></li>
         </ul></div>
@@ -144,10 +143,12 @@
     <button class="lightbox-close" id="lightbox-close" type="button" aria-label="Fechar">×</button>
     <div class="lightbox-inner"><div class="lightbox-visual" id="lightbox-visual"></div><h3 id="lightbox-title" style="color:#fff;margin-top:1rem"></h3></div>
   </div>
+  <script src="../js/seed-data.js"></script>
   <script src="../firebase/config.js"></script>
   <script src="../js/firebase.js"></script>
   <script src="../js/store.js" defer></script>
   <script src="../js/dynamic-content.js" defer></script>
   <script src="../js/app.js" defer></script>
+  
 </body>
 </html>
