@@ -16,6 +16,16 @@ firebase/configuration/*.local.*
 *.key
 service-account*.json
 
+# Servidor local IEBA (simulação do servidor da igreja) — não versionar
+servidor/.env.local
+servidor/data/
+servidor/site-publico/data/
+servidor/site-publico/*.sqlite
+servidor/*.sqlite
+servidor/data/*.sqlite
+servidor/data/*.sqlite-wal
+servidor/data/*.sqlite-shm
+
 # Sistema operativo / editor
 .DS_Store
 Thumbs.db

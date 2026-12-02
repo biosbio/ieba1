@@ -1,0 +1,16 @@
+{
+  "name": "ieba-servidor-local",
+  "version": "1.0.0",
+  "private": true,
+  "description": "IEBA — servidor local (administração na rede privada) e publicação unidirecional para o site público",
+  "engines": {
+    "node": ">=24.5.0"
+  },
+  "scripts": {
+    "init": "node --disable-warning=ExperimentalWarning scripts/init.js",
+    "servidor": "node --disable-warning=ExperimentalWarning server.js",
+    "site": "node --disable-warning=ExperimentalWarning site-publico/server.js",
+    "tudo": "node --disable-warning=ExperimentalWarning scripts/dev.js",
+    "teste": "node --disable-warning=ExperimentalWarning test/aceitacao.js"
+  }
+}

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IEBA Admin (offline/local)</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#111;color:#eee}
+header{background:#1a3a5c;padding:1rem;display:flex;justify-content:space-between;align-items:center}
+main{padding:2rem;max-width:1100px;margin:0 auto}
+.card{background:#1e1e1e;padding:1rem;border-radius:8px;margin:1rem 0}
+input,textarea,select{width:100%;padding:.5rem;margin:.25rem 0;background:#2a2a2a;color:#eee;border:1px solid #444;border-radius:4px}
+button{padding:.5rem 1rem;background:#c9a227;color:#111;border:none;border-radius:4px;cursor:pointer;margin:.25rem}
+button.secondary{background:#444;color:#eee}
+table{width:100%;border-collapse:collapse}
+th,td{padding:.5rem;border-bottom:1px solid #333;text-align:left}
+.login-box{max-width:400px;margin:4rem auto;background:#1e1e1e;padding:2rem;border-radius:8px}
+.status{padding:.5rem;background:#2a2a2a;border-radius:4px;margin:.5rem 0}
+</style>
+</head>
+<body>
+<header>
+  <strong>IEBA Admin — servidor local (offline)</strong>
+  <span id="user"></span>
+</header>
+<main id="app"></main>
+
+<script>
+const API = '';
+let CSRF = null;
+let USER = null;
+
+async function api(path, opts = {}) {
+  const r = await fetch(API + path, {
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json', ...(CSRF ? { 'X-CSRF-Token': CSRF } : {}) },
+    ...opts,
+    body: opts.body ? JSON.stringify(opts.body) : undefined
+  });
+  if (!r.ok) throw new Error((await r.json()).erro || r.statusText);
+  return r.json();
+}
+
+function showLogin() {
+  document.getElementById('app').innerHTML = `
+    <div class="login-box">
+      <h2>Iniciar sessão (rede local)</h2>
+      <input id="email" type="email" placeholder="email">
+      <input id="pass" type="password" placeholder="palavra-passe">
+      <button onclick="login()">Entrar</button>
+      <div id="msg" class="status"></div>
+    </div>`;
+}
+
+async function login() {
+  try {
+    const r = await fetch('/api/login', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email: document.getElementById('email').value, password: document.getElementById('pass').value })
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.erro);
+    CSRF = d.csrf; USER = d.user;
+    document.getElementById('user').textContent = d.user.nome + ' (' + d.user.role + ')';
+    showDashboard();
+  } catch (e) { document.getElementById('msg').textContent = e.message; }
+}
+
+async function showDashboard() {
+  const status = await api('/api/status');
+  const conteudos = await api('/api/conteudos');
+  document.getElementById('app').innerHTML = `
+    <div class="card">
+      <h3>Estado</h3>
+      <p>Conteúdos: ${status.conteudos} | Pendentes de sync: ${status.pendentes} | Sincronizados: ${status.sincronizados}</p>
+      <button onclick="syncAgora()">Sincronizar agora</button>
+      <button class="secondary" onclick="logout()">Sair</button>
+    </div>
+    <div class="card">
+      <h3>Novo conteúdo</h3>
+      <input id="tipo" placeholder="tipo (evento, comunicado, noticia, ...)">
+      <input id="titulo" placeholder="título">
+      <textarea id="texto" placeholder="texto"></textarea>
+      <input id="data" placeholder="data (YYYY-MM-DD)">
+      <input id="local" placeholder="local">
+      <label><input type="checkbox" id="publico"> Público</label>
+      <br><button onclick="criar()">Criar</button>
+    </div>
+    <div class="card">
+      <h3>Conteúdos</h3>
+      <table><thead><tr><th>Tipo</th><th>Título</th><th>Estado</th><th>Público</th><th>Ações</th></tr></thead>
+      <tbody>${conteudos.conteudos.map(c => `
+        <tr>
+          <td>${c.tipo}</td><td>${c.titulo}</td><td>${c.estado}</td><td>${c.publico ? 'sim' : 'não'}</td>
+          <td>
+            ${c.estado === 'rascunho' ? `<button onclick="aprovar('${c.id}')">Aprovar</button>` : ''}
+            ${c.estado === 'aprovado' && c.publico ? `<button onclick="publicar('${c.id}')">Publicar</button>` : ''}
+          </td>
+        </tr>`).join('')}</tbody></table>
+    </div>`;
+}
+
+async function criar() {
+  const body = {
+    tipo: document.getElementById('tipo').value,
+    titulo: document.getElementById('titulo').value,
+    dados: { texto: document.getElementById('texto').value, data: document.getElementById('data').value, local: document.getElementById('local').value },
+    estado: 'rascunho',
+    publico: document.getElementById('publico').checked
+  };
+  await api('/api/conteudos', { method: 'POST', body });
+  showDashboard();
+}
+
+async function aprovar(id) {
+  await api('/api/conteudos/' + id + '/aprovar', { method: 'POST', body: {} });
+  showDashboard();
+}
+
+async function publicar(id) {
+  await api('/api/conteudos/' + id + '/publicar', { method: 'POST', body: {} });
+  showDashboard();
+}
+
+async function syncAgora() {
+  const r = await api('/api/sync/agora', { method: 'POST', body: {} });
+  alert(JSON.stringify(r));
+  showDashboard();
+}
+
+async function logout() {
+  await fetch('/api/logout', { method: 'POST', credentials: 'same-origin' });
+  location.reload();
+}
+
+// init
+(async () => {
+  try {
+    const s = await api('/api/sessao');
+    CSRF = s.csrf; USER = s.user;
+    document.getElementById('user').textContent = s.user.nome + ' (' + s.user.role + ')';
+    showDashboard();
+  } catch { showLogin(); }
+})();
+</script>
+</body>
+</html>
